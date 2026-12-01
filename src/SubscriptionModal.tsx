@@ -11,6 +11,8 @@ import { getCurrDate } from "./dateTimeService";
 
 const durationUnitOptions: { label: string, value: string }[] = Object.values(TimeUnit).map((unit: string) => ({ label: unit.toLowerCase(), value: unit }));
 
+const dateFormat = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }); // en-CA format returns YYYY-MM-DD
+
 function SubscriptionModal({ isAdd, initValues, serviceOptions, closeModal, onSubmit }: 
   { 
     isAdd: boolean, 
@@ -21,6 +23,8 @@ function SubscriptionModal({ isAdd, initValues, serviceOptions, closeModal, onSu
   }) 
 {
   const today: Date = getCurrDate();
+  const monthAfter: Date = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate() - 1);
+  
   const blankSub: Subscription = {
     id: 0,
     service: "",
@@ -28,7 +32,7 @@ function SubscriptionModal({ isAdd, initValues, serviceOptions, closeModal, onSu
     name: "",
     status: SubscriptionStatus.Upcoming,
     start: today,
-    end: new Date(today.getFullYear(), today.getMonth() + 1, today.getDate()),
+    end: monthAfter,
     durationLength: 1,
     durationUnit: TimeUnit.Month,
     priceAmount: 0,
@@ -51,8 +55,8 @@ function SubscriptionModal({ isAdd, initValues, serviceOptions, closeModal, onSu
       servicePlan: formData.get("servicePlanName") as string,
       name: formData.get("name") as string,
       status: formData.get("status") as SubscriptionStatus,
-      start: new Date((formData.get("startDate") + "T00:00:00") as string),
-      end: new Date((formData.get("endDate") + "T00:00:00") as string),
+      start: new Date((formData.get("startDate")) as string),
+      end: new Date((formData.get("endDate")) as string),
       durationLength: Number(formData.get("durationLength")),
       durationUnit: formData.get("durationUnit") as TimeUnit,
       priceAmount: Number(formData.get("amount") as string),
@@ -113,11 +117,11 @@ function SubscriptionModal({ isAdd, initValues, serviceOptions, closeModal, onSu
                 <FieldGroup className="grid grid-cols-2">
                   <Field>
                     <FieldLabel htmlFor="start_date">Start Date:</FieldLabel>
-                    <Input type="date" id="start_date" name="startDate" defaultValue={sub.start.toISOString().slice(0, 10)} />
+                    <Input type="date" id="start_date" name="startDate" defaultValue={dateFormat.format(sub.start)} />
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="end_date">End Date:</FieldLabel>
-                    <Input type="date" id="end_date" name="endDate" defaultValue={sub.end.toISOString().slice(0, 10)} />
+                    <Input type="date" id="end_date" name="endDate" defaultValue={dateFormat.format(sub.end)} />
                   </Field>
                 </FieldGroup>
                 <Field orientation="horizontal">
