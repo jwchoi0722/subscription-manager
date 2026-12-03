@@ -21,8 +21,9 @@ function SubscriptionDetails({ sub, closeModal, openEditModal, openDeleteDialog,
     }
 
     let renewedSub: Subscription = { ...sub };
-    renewedSub.start = new Date(sub.end);
-    let renewedEnd: Date = new Date(sub.end);
+    let renewedStart: Date = new Date(sub.end);
+    renewedStart.setDate(renewedStart.getDate() + 1);
+    let renewedEnd: Date = new Date(renewedStart);
     switch (sub.durationUnit) {
       case TimeUnit.Day:
         renewedEnd.setDate(renewedEnd.getDate() + sub.durationLength);
@@ -39,6 +40,9 @@ function SubscriptionDetails({ sub, closeModal, openEditModal, openDeleteDialog,
       default:
         break;
     }
+    renewedEnd.setDate(renewedEnd.getDate() - 1);
+    
+    renewedSub.start = renewedStart;
     renewedSub.end = renewedEnd;
     renewedSub.status = SubscriptionStatus.Upcoming;
 
