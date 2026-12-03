@@ -100,8 +100,14 @@ function Calendar() {
     if (sub === undefined) {
       return;
     }
-    sub.start = info.event.start ?? sub.start;
-    sub.end = info.event.end ?? sub.end;
+    if (info.event.start !== null) {
+      sub.start = info.event.start;
+    }
+    if (info.event.end !== null) {
+      const subEndDate: Date = new Date(info.event.end);
+      subEndDate.setDate(subEndDate.getDate() - 1);
+      sub.end = subEndDate;
+    }
 
     setSelectedSub(sub);
     editFunc(idNum, sub);
@@ -119,11 +125,15 @@ function Calendar() {
 
   const events: { id: string, title: string, start: Date, end: Date, allDay: boolean }[] = [];
   for (const sub of currSubs) {
-    let classes: string = clsx(
+    const classes: string = clsx(
       sub.status === SubscriptionStatus.Upcoming && "upcoming-event-bar italic",
       selectedSub?.id == sub.id && "selected-event"
     );
-    let event = { id: String(sub.id), title: sub.name, start: sub.start, end: sub.end, allDay: true, 
+
+    const eventEndDate: Date = new Date(sub.end);
+    eventEndDate.setDate(eventEndDate.getDate() + 1);
+
+    const event = { id: String(sub.id), title: sub.name, start: sub.start, end: eventEndDate, allDay: true, 
       className: classes,
       color: (serviceColors.get(sub.service) ?? "")
     };
