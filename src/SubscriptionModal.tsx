@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 
 import type { Subscription } from "./data";
 import { TimeUnit, SubscriptionStatus } from "./data";
-import { getCurrDate } from "./dateTimeService";
+import { getCurrDate, convertDashedStringToDate } from "./dateTimeService";
 
 const durationUnitOptions: { label: string, value: string }[] = Object.values(TimeUnit).map((unit: string) => ({ label: unit.toLowerCase(), value: unit }));
 
@@ -48,15 +48,15 @@ function SubscriptionModal({ isAdd, initValues, serviceOptions, closeModal, onSu
     if (isAdd) {
       id = Math.floor(new Date().getTime() / 10);
     }
-
+    
     const newSub: Subscription = {
       id: id,
       service: formData.get("serviceName") as string,
       servicePlan: formData.get("servicePlanName") as string,
       name: formData.get("name") as string,
       status: formData.get("status") as SubscriptionStatus,
-      start: new Date((formData.get("startDate")) as string),
-      end: new Date((formData.get("endDate")) as string),
+      start: convertDashedStringToDate(formData.get("startDate") as string),
+      end: convertDashedStringToDate(formData.get("endDate") as string),
       durationLength: Number(formData.get("durationLength")),
       durationUnit: formData.get("durationUnit") as TimeUnit,
       priceAmount: Number(formData.get("amount") as string),
