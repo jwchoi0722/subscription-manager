@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 
 import { useAppStore } from "./store"
 import { getTestModeDate } from "./dateTimeService"
-import { resetTestData } from "./testModeService.ts"
+import { resetTestData } from "./testModeService"
 
 function Footer() {
   const isTestMode: boolean = useAppStore((state) => state.isTestMode);

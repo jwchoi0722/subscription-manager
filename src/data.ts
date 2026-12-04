@@ -280,3 +280,11 @@ export function addService(service: Service): void {
 export function updateService(id: number, service: Service): void {
   localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify(getServices().map((entry) => entry.id === id ? service : entry)));
 }
+
+export function deleteAllSubscriptions(): void {
+  localStorage.removeItem(SUBSCRIPTIONS_STORAGE_KEY);
+}
+
+export function deleteAllServices(): void {
+  localStorage.removeItem(SERVICES_STORAGE_KEY);
+}
