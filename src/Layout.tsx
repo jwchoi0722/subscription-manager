@@ -2,6 +2,7 @@ import { Outlet } from "react-router";
 
 import TopNavBar from "./TopNavBar";
 import Footer from "./Footer";
+import { Toaster } from "@/components/ui/toast"
 
 function Layout() {
   return (
@@ -9,6 +10,7 @@ function Layout() {
       <TopNavBar />
       <Outlet />
       <Footer />
+      <Toaster />
     </div>
   );
 }

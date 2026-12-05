@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Toggle } from "@/components/ui/toggle"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog"
+import { toast } from "@/components/ui/toast"
 
 import { useAppStore } from "./store"
 import { getTestModeDate } from "./dateTimeService"
@@ -17,6 +18,10 @@ function Footer() {
   function onResetSubmit(): void {
     resetTestData();
     setIsResetDialogOpen(false);
+    toast.add({
+      type: "success",
+      description: "Test data has been reset."
+    });
   }
 
   return (
