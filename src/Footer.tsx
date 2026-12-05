@@ -15,6 +15,14 @@ function Footer() {
 
   const [isResetDialogOpen, setIsResetDialogOpen] = useState<boolean>(false);
 
+  function onTestModeClick(): void {
+    setTestMode(!isTestMode);
+    toast.add({
+      type: "success",
+      description: (isTestMode ? "Test mode has been deactivated." : "Test mode has been activated.") + " Please reload the page." 
+    });
+  }
+
   function onResetSubmit(): void {
     resetTestData();
     setIsResetDialogOpen(false);
@@ -26,7 +34,7 @@ function Footer() {
 
   return (
     <div id="footer" className="mt-8 py-2 border-t flex w-full gap-2">
-      <Toggle key="toggle_test_date" variant="outline" title={getTestModeDate().toDateString()} pressed={isTestMode} onClick={() => setTestMode(!isTestMode)}>
+      <Toggle key="toggle_test_date" variant="outline" title={getTestModeDate().toDateString()} pressed={isTestMode} onClick={onTestModeClick}>
         Use Test Mode
       </Toggle>
       {isTestMode && (
