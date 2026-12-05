@@ -127,6 +127,7 @@ function Calendar() {
   for (const sub of currSubs) {
     const classes: string = clsx(
       sub.status === SubscriptionStatus.Upcoming && "upcoming-event-bar italic",
+      sub.status === SubscriptionStatus.Expired && "expired-event-bar",
       selectedSub?.id == sub.id && "selected-event"
     );
 

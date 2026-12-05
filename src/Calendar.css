@@ -15,10 +15,17 @@
   padding-bottom: 0.4rem;
 }
 
+.calendar-container .event-bar {
+  border-width: 2px;
+}
 .calendar-container .event-bar.upcoming-event-bar {
   filter: saturate(0.9) opacity(0.8);
 }
+.calendar-container .event-bar.expired-event-bar {
+  filter: saturate(0.9) opacity(0.8);
+  border: white;
+}
 .calendar-container .event-bar.selected-event {
-  border: 2px solid white;
+  border-color: black;
 }
 
