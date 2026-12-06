@@ -59,38 +59,46 @@ function Services() {
         + Add New
       </Button>
       <div className="py-4">
-        <h2>Active Services</h2>
-        <div className="grid grid-cols-3 gap-4">
-          {activeServices.length === 0 && <p>No active services.</p>}
+        <h2>Currently Active</h2>
+        <div className="grid grid-cols-3 gap-4 py-4">
+          {activeServices.length === 0 && (
+            <p className="col-span-3">No active services.</p>
+          )}
           {activeServices.map((service) => (
-            <Card key={`service_link_${service.id}`}>
-              <Link to={`${service.id}`}>
-                <CardHeader>
-                  <CardTitle>
-                    {service.name}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="h-6 w-6 mx-auto my-1" style={{ backgroundColor: service.color }}></div>
-                </CardContent>
-              </Link>
-            </Card>
+            <ServiceCard service={service}/>
           ))}
         </div>
       </div>
 
       <div className="py-4">
-        <h2>Inactive Services</h2>
-        <div>
-          {inactiveServices.length === 0 && <p>No inactive services.</p>}
+        <h2>Inactive</h2>
+        <div className="grid grid-cols-3 gap-4 py-4">
+          {inactiveServices.length === 0 && (
+            <p className="col-span-3">No inactive services.</p>
+          )}
           {inactiveServices.map((service) => (
-            <Card key={`service_link_${service.id}`}>
-              <Link to={`${service.id}`}>{service.name}</Link>
-            </Card>
+            <ServiceCard service={service}/>
           ))}
         </div>
       </div>
     </div>
+  );
+}
+
+function ServiceCard({ service }: { service: Service }) {
+  return (
+    <Card key={`service_link_${service.id}`}>
+      <Link to={`${service.id}`}>
+        <CardHeader>
+          <CardTitle>
+            {service.name}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-6 w-6 mx-auto my-1" style={{ backgroundColor: service.color }}></div>
+        </CardContent>
+      </Link>
+    </Card>
   );
 }
 
