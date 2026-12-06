@@ -7,35 +7,42 @@ import { Button } from "@/components/ui/button"
 
 import ServiceModal from './ServiceModal.tsx'
 
-import { addService, getServices, getSubscriptions } from './data.ts'
+import { addService, getServices, getSubscriptions, SubscriptionStatus } from './data.ts'
 import type { Service, Subscription } from './data.ts'
-import { getCurrDate } from "./dateTimeService";
 
 function Services() {
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
 
-  const today: Date = getCurrDate();
-
   const services: Service[] = getServices();
   
   const subscriptions: Subscription[] = getSubscriptions();
-  const activeSet: Set<string> = new Set<string>();
-  for (const subscription of subscriptions) {
-    if (!activeSet.has(subscription.service) && subscription.start <= today && today <= subscription.end) {
-      activeSet.add(subscription.service);
-    }
-  }
-
-  const activeServices: Service[] = [];
-  const inactiveServices: Service[] = [];
+  const activeSubs: Subscription[] = subscriptions.filter((sub) => sub.status === SubscriptionStatus.Subscribed);
+  
+  const activeServicesMap: Map<string, ServiceListModel> = new Map<string, ServiceListModel>();
   for (const service of services) {
-    if (activeSet.has(service.name)) {
-      activeServices.push(service);
-    }
-    else {
-      inactiveServices.push(service);
+    const subNames: string[] = activeSubs.filter((sub) => sub.service === service.name).map((sub) => sub.name);
+    if (subNames.length > 0) {
+      activeServicesMap.set(service.name, {
+        id: service.id,
+        name: service.name,
+        color: service.color,
+        logoUrl: service.logoUrl,
+        subscriptions: subNames
+      });
     }
   }
+  const inactiveServices: ServiceListModel[] = [];
+  for (const service of services) {
+    if (!activeServicesMap.has(service.name)) {
+      inactiveServices.push({
+        id: service.id,
+        name: service.name,
+        color: service.color,
+        logoUrl: service.logoUrl
+      });
+    }
+  }
+  const activeServices: ServiceListModel[] = Array.from(activeServicesMap.values());
 
   function onSubmit(service: Service): void {
     addService(service);
@@ -59,7 +66,7 @@ function Services() {
         + Add New
       </Button>
       <div className="py-4">
-        <h2>Currently Active</h2>
+        <h2>Currently Subscribed</h2>
         <div className="grid grid-cols-3 gap-4 py-4">
           {activeServices.length === 0 && (
             <p className="col-span-3">No active services.</p>
@@ -71,7 +78,7 @@ function Services() {
       </div>
 
       <div className="py-4">
-        <h2>Inactive</h2>
+        <h2>Unsubscribed</h2>
         <div className="grid grid-cols-3 gap-4 py-4">
           {inactiveServices.length === 0 && (
             <p className="col-span-3">No inactive services.</p>
@@ -85,7 +92,7 @@ function Services() {
   );
 }
 
-function ServiceCard({ service }: { service: Service }) {
+function ServiceCard({ service }: { service: ServiceListModel }) {
   return (
     <Card key={`service_link_${service.id}`}>
       <Link to={`${service.id}`}>
@@ -96,10 +103,19 @@ function ServiceCard({ service }: { service: Service }) {
         </CardHeader>
         <CardContent>
           <div className="h-6 w-6 mx-auto my-1" style={{ backgroundColor: service.color }}></div>
+          <div>{service.subscriptions && `${service.subscriptions[0]}${service.subscriptions.length > 1 ? " ..." : ""}`}</div>
         </CardContent>
       </Link>
     </Card>
   );
+}
+
+type ServiceListModel = {
+  id: number,
+  name: string,
+  logoUrl?: string,
+  color?: string,
+  subscriptions?: string[]
 }
 
 export default Services;
