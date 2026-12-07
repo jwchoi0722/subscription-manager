@@ -4,18 +4,17 @@ import { Link, useParams } from 'react-router';
 import { Button } from "@/components/ui/button"
 import { Table, TableHeader, TableHead, TableRow, TableBody, TableCell } from "@/components/ui/table"
 
-import { getService, getSubscriptionsByService, updateService } from './data.ts'
+import { getService, getSubscriptionsByService, updateService, SubscriptionStatus } from './data.ts'
 import type { Service, Subscription } from './data.ts'
-import { getCurrDate } from "./dateTimeService";
 
 import ServiceModal from './ServiceModal.tsx'
+
+import { cn } from "@/lib/utils"
 
 const listDateTimeFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit", year: "numeric" });
 
 function ServiceDetails() {
   const { id } = useParams();
-  
-  const today: Date = getCurrDate();
 
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
 
@@ -44,11 +43,10 @@ function ServiceDetails() {
       <Button onClick={() => setIsEditMode(true)}>
         EDIT
       </Button>
-      { isEditMode && 
-        <ServiceModal isEdit={true} initValues={service} closeModal={closeModal} onSubmit={onSubmit} />
-      }
-      { !isEditMode && 
-        <div className="py-4">
+      {
+        isEditMode ? 
+        (<ServiceModal isEdit={true} initValues={service} closeModal={closeModal} onSubmit={onSubmit} />) :
+        (<div className="py-4">
           <h2>Info</h2>
           {service.color &&
             <div className="py-2">
@@ -68,11 +66,11 @@ function ServiceDetails() {
               <Link className="underline" to={service.accountUrl}>{service.accountUrl}</Link>
             </div>
           }
-        </div>
+        </div>)
       }
       
       <div className="py-4">
-        <h2>Past Subscriptions</h2>
+        <h2>Subscriptions</h2>
         {subscriptions.length === 0 ? 
           (
             <p>No subscriptions yet.</p>
@@ -80,22 +78,32 @@ function ServiceDetails() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Duration</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Plan</TableHead>
+                <TableHead>Duration</TableHead>
                 <TableHead className="text-right">Price</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="text-left">
               {subscriptions.map((sub) => (
-                <TableRow key={sub.id} className={"list-subscription-entry" + (today <= sub.end && today >= sub.start ? " active-sub" : "")}>
-                  <TableCell className="list-subscription-duration">
-                    {sub.durationLength} {sub.durationUnit.toLowerCase()}{sub.durationLength > 1 ? "s" : ""}
+                <TableRow key={sub.id} className={cn(
+                  "list-subscription-entry", 
+                  (sub.status === SubscriptionStatus.Subscribed && "font-bold"),
+                  (sub.status === SubscriptionStatus.Upcoming && "italic")
+                )}>
+                  <TableCell>
+                    {sub.status}
                   </TableCell>
                   <TableCell className="list-subscription-date">
                     {listDateTimeFormat.format(sub.start)} - {listDateTimeFormat.format(sub.end)}
                   </TableCell>
-                  <TableCell className="list-subscription-plan">{sub.servicePlan}</TableCell>
+                  <TableCell className="list-subscription-plan">
+                    {sub.servicePlan}
+                  </TableCell>
+                  <TableCell className="list-subscription-duration">
+                    {sub.durationLength} {sub.durationUnit.toLowerCase()}{sub.durationLength > 1 ? "s" : ""}
+                  </TableCell>
                   <TableCell className="list-subscription-price text-right">{sub.priceAmount} {sub.priceCurrency}</TableCell>
                 </TableRow>
               ))}
