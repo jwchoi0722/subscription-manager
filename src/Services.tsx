@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { Link } from 'react-router';
 
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Button } from "@/components/ui/button"
 
 import ServiceModal from './ServiceModal.tsx'
@@ -96,14 +96,16 @@ function ServiceCard({ service }: { service: ServiceListModel }) {
   return (
     <Card key={`service_link_${service.id}`}>
       <Link to={`${service.id}`}>
-        <CardHeader>
-          <CardTitle>
-            {service.name}
-          </CardTitle>
-        </CardHeader>
         <CardContent>
-          <div className="h-6 w-6 mx-auto my-1" style={{ backgroundColor: service.color }}></div>
-          <div>{service.subscriptions && `${service.subscriptions[0]}${service.subscriptions.length > 1 ? " ..." : ""}`}</div>
+          <div className="flex">
+            <div className="flex-1 border-1" style={{ backgroundColor: service.color }}></div>
+            <div className="flex-5">
+              <h3>{service.name}</h3>
+              <div className="py-2">
+                {service.subscriptions && `${service.subscriptions[0]}${service.subscriptions.length > 1 ? " ..." : ""}`}
+              </div>
+            </div>
+          </div>
         </CardContent>
       </Link>
     </Card>
