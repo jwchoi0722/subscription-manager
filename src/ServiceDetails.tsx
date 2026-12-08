@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Button } from "@/components/ui/button"
 import { Table, TableHeader, TableHead, TableRow, TableBody, TableCell } from "@/components/ui/table"
+import { ArrowLeft } from 'lucide-react';
 
 import { getService, getSubscriptionsByService, updateService, SubscriptionStatus } from './data.ts'
 import type { Service, Subscription } from './data.ts'
@@ -38,7 +39,14 @@ function ServiceDetails() {
   }
 
   return (
-    <>
+    <div className="relative">
+      <Button variant="outline" className="absolute top-0 left-0">
+        <Link to="/Services" className="flex gap-2">
+          <ArrowLeft className="my-auto" />
+          To Services
+        </Link>
+      </Button>
+
       <h1>{service.name}</h1>
       <Button onClick={() => setIsEditMode(true)}>
         EDIT
@@ -111,7 +119,7 @@ function ServiceDetails() {
           </Table>
         }
       </div>
-    </>
+    </div>
   );
 }
 
