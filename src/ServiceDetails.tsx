@@ -56,24 +56,22 @@ function ServiceDetails() {
         (<ServiceModal isEdit={true} initValues={service} closeModal={closeModal} onSubmit={onSubmit} />) :
         (<div className="py-4">
           <h2>Info</h2>
-          {service.color &&
-            <div className="py-2">
-              <span>Color: </span>
-              <span className="p-2" style={{ backgroundColor: service.color }}>{service.color}</span>
-            </div>
-          }
-          {service.homeUrl && 
-            <div>
-              <span>Website: </span>
-              <Link className="underline" to={service.homeUrl}>{service.homeUrl}</Link>
-            </div>
-          }
-          {service.accountUrl && 
-            <div>
-              <span>Manage Account: </span>
-              <Link className="underline" to={service.accountUrl}>{service.accountUrl}</Link>
-            </div>
-          }
+          <div className="py-1">
+            <span>Color: </span>
+            <span className="p-2" style={{ backgroundColor: service.color }}>{service.color}</span>
+          </div>
+          <div className="py-1">
+            <span>Website: </span>
+            <Link className="underline" to={service.homeUrl ?? ""} target="_blank">
+              {service.homeUrl}
+            </Link>
+          </div>
+          <div className="py-1">
+            <span>Manage Account: </span>
+            <Link className="underline" to={service.accountUrl ?? ""} target="_blank">
+              {service.accountUrl}
+            </Link>
+          </div>
         </div>)
       }
       
