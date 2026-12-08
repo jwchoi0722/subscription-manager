@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { HexColorPicker } from "react-colorful";
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { FieldGroup, Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -5,8 +8,20 @@ import { Button } from "@/components/ui/button"
 
 import type { Service } from "./data";
 
+const DEFAULT_COLOR: string = "#2f71ed";
+
 function ServiceModal({ initValues, isEdit, closeModal, onSubmit }: { initValues?: Service, isEdit: boolean, closeModal: () => void, onSubmit: (service: Service) => void }) {
-  
+  const title: string = isEdit ? "Edit Service" : "Add New Service";
+  const defaultValues: Service = (isEdit && initValues !== undefined) ? 
+    initValues :
+    {
+      id: -1, 
+      name: "",
+      color: DEFAULT_COLOR,
+    };
+
+  const [color, setColor] = useState(defaultValues.color);
+
   function handleSubmit(formData: FormData): void {
     const service: Service = {
       id: (isEdit && initValues !== undefined ? initValues.id : Math.floor(Date.now() / 10)),
@@ -18,11 +33,6 @@ function ServiceModal({ initValues, isEdit, closeModal, onSubmit }: { initValues
 
     onSubmit(service);
   }
-
-  const title: string = isEdit ? "Edit Service" : "Add New Service";
-  const defaultValues: Service = (isEdit && initValues !== undefined) ? 
-    initValues 
-    : { id: -1, name: "" };
 
   return (
     <Dialog open={true}
@@ -55,7 +65,8 @@ function ServiceModal({ initValues, isEdit, closeModal, onSubmit }: { initValues
             </Field>
             <Field>
               <FieldLabel htmlFor="service_color">Color:</FieldLabel>
-              <Input type="text" id="service_color" name="serviceColor" defaultValue={defaultValues.color} />
+              <Input type="text" id="service_color" name="serviceColor" value={color} onChange={(e) => setColor(e.target.value)} />
+              <HexColorPicker color={color} onChange={setColor} />
             </Field>
             <Field>
               <div className="add-service-save-button">
