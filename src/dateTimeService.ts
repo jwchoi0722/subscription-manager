@@ -4,7 +4,12 @@ const TEST_MODE_DATE: Date = new Date(2026, 0, 2);
 
 export function getCurrDate(): Date {
   const isTestMode: boolean = useAppStore((state) => state.isTestMode);
-  return isTestMode ? TEST_MODE_DATE : new Date();
+  if (isTestMode) {
+    return TEST_MODE_DATE;
+  }
+
+  const date: Date = new Date();
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
 export function getTestModeDate(): Date {
