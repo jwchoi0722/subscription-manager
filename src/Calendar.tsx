@@ -157,9 +157,9 @@ function Calendar() {
     <div className="calendar-container">
       {
         isAddModalOpen &&
-        <SubscriptionModal initValues={detailsModalValues} serviceOptions={serviceNames}
+        <SubscriptionModal initSubscription={detailsModalValues} serviceOptions={serviceNames}
           isAdd={true}
-          onSubmit={onAdd} closeModal={() => setIsAddModalOpen(false)}
+          onSave={onAdd} closeModal={() => setIsAddModalOpen(false)}
         />
       }
       {
@@ -213,9 +213,9 @@ function Calendar() {
       }
       {
         isEditModalOpen &&
-        <SubscriptionModal initValues={detailsModalValues} serviceOptions={serviceNames}
+        <SubscriptionModal initSubscription={detailsModalValues} serviceOptions={serviceNames}
           isAdd={false}
-          onSubmit={onEdit} closeModal={() => setIsEditModalOpen(false)}
+          onSave={onEdit} closeModal={() => setIsEditModalOpen(false)}
         />
       }
       {

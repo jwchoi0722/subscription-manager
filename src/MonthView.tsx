@@ -111,10 +111,10 @@ function MonthView({ subs, services, onAdd, onEdit, onDelete }:
         isAddModalOpen && 
         <SubscriptionModal 
           isAdd={true} 
-          initValues={addModalInitialValues}
+          initSubscription={addModalInitialValues}
           serviceOptions={services.map((service: Service) => service.name)}
           closeModal={() => setIsAddModalOpen(false)} 
-          onSubmit={onAdd} 
+          onSave={onAdd} 
         />
       }
 
@@ -146,10 +146,10 @@ function MonthView({ subs, services, onAdd, onEdit, onDelete }:
         isEditModalOpen && 
         <SubscriptionModal 
           isAdd={false}
-          initValues={editModalInitialValues}
+          initSubscription={editModalInitialValues}
           serviceOptions={services.map((service: Service) => service.name)}
           closeModal={() => setIsEditModalOpen(false)} 
-          onSubmit={(sub: Subscription) => {
+          onSave={(sub: Subscription) => {
             onEdit(sub.id, sub);
           }}
         />

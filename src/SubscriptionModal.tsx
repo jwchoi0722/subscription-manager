@@ -1,3 +1,5 @@
+import { useForm, Controller, type SubmitHandler } from 'react-hook-form'
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { FieldGroup, Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -9,176 +11,294 @@ import type { Subscription } from "./data";
 import { TimeUnit, SubscriptionStatus } from "./data";
 import { getCurrDate, convertDashedStringToDate } from "./dateTimeService";
 
+type SubscriptionFormData = {
+  service: string
+  servicePlan: string
+  name: string
+  status: SubscriptionStatus
+  startDate: string
+  endDate: string
+  durationLength: number
+  durationUnit: TimeUnit
+  amount: number
+  priceCurrency: string
+  totalAmount: number
+  isAutoRenew: boolean
+  isChanged: boolean
+}
+
 const durationUnitOptions: { label: string, value: string }[] = Object.values(TimeUnit).map((unit: string) => ({ label: unit.toLowerCase(), value: unit }));
 
 const dateFormat = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }); // en-CA format returns YYYY-MM-DD
 
-function SubscriptionModal({ isAdd, initValues, serviceOptions, closeModal, onSubmit }: 
+function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal, onSave }: 
   { 
     isAdd: boolean, 
-    initValues: Subscription | null, 
+    initSubscription: Subscription | null, 
     serviceOptions: string[],
     closeModal: () => void, 
-    onSubmit: (subscription: Subscription) => void 
+    onSave: (subscription: Subscription) => void 
   }) 
 {
   const today: Date = getCurrDate();
   const monthAfter: Date = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate() - 1);
   
-  const blankSub: Subscription = {
-    id: 0,
+  const blankFormData: SubscriptionFormData = {
     service: "",
     servicePlan: "",
     name: "",
     status: SubscriptionStatus.Upcoming,
-    start: today,
-    end: monthAfter,
+    startDate: dateFormat.format(today),
+    endDate: dateFormat.format(monthAfter),
     durationLength: 1,
     durationUnit: TimeUnit.Month,
-    priceAmount: 0,
+    amount: 0,
     priceCurrency: "CAD",
     totalAmount: 0,
     isAutoRenew: true,
     isChanged: false,
   };
-  let sub: Subscription = initValues ?? blankSub;
+  let defaultFormData: SubscriptionFormData = initSubscription == null ? blankFormData : {
+    service: initSubscription.service,
+    servicePlan: initSubscription.servicePlan,
+    name: initSubscription.name,
+    status: initSubscription.status,
+    startDate: dateFormat.format(initSubscription.start),
+    endDate: dateFormat.format(initSubscription.end),
+    durationLength: initSubscription.durationLength,
+    durationUnit: initSubscription.durationUnit,
+    amount: initSubscription.priceAmount,
+    priceCurrency: initSubscription.priceCurrency,
+    totalAmount: initSubscription.totalAmount,
+    isAutoRenew: initSubscription.isAutoRenew,
+    isChanged: initSubscription.isChanged,
+  };
 
-  function handleSubmit(formData: FormData): void {
-    let id: number = sub.id;
-    if (isAdd) {
+  const { control, handleSubmit } = useForm({
+    defaultValues: defaultFormData
+  });
+
+  const onSubmit: SubmitHandler<SubscriptionFormData> = (formData: SubscriptionFormData) => {
+    let id: number;
+    if (initSubscription == null) {
       id = Math.floor(new Date().getTime() / 10);
+    }
+    else {
+      id = initSubscription.id;
     }
     
     const newSub: Subscription = {
       id: id,
-      service: formData.get("serviceName") as string,
-      servicePlan: formData.get("servicePlanName") as string,
-      name: formData.get("name") as string,
-      status: formData.get("status") as SubscriptionStatus,
-      start: convertDashedStringToDate(formData.get("startDate") as string),
-      end: convertDashedStringToDate(formData.get("endDate") as string),
-      durationLength: Number(formData.get("durationLength")),
-      durationUnit: formData.get("durationUnit") as TimeUnit,
-      priceAmount: Number(formData.get("amount") as string),
+      service: formData.service,
+      servicePlan: formData.servicePlan,
+      name: formData.name,
+      status: formData.status,
+      start: convertDashedStringToDate(formData.startDate),
+      end: convertDashedStringToDate(formData.endDate),
+      durationLength: formData.durationLength,
+      durationUnit: formData.durationUnit,
+      priceAmount: formData.amount,
       priceCurrency: "CAD",
-      totalAmount: Number(formData.get("totalAmount") as string),
-      isAutoRenew: formData.get("isAutoRenew") === "on",
-      isChanged: false
+      totalAmount: formData.totalAmount,
+      isAutoRenew: formData.isAutoRenew,
+      isChanged: false // TODO support 'change subscription' functionality
     }
 
-    onSubmit(newSub);
+    onSave(newSub);
 
     closeModal();
   }
 
   return (
-    <>
-      <Dialog open={true}
-        onOpenChange={(open) => {
-          if (!open) {
-            closeModal();
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {isAdd ? "Add New Subscription" : "Edit Subscription"}
-            </DialogTitle>
-          </DialogHeader>
-          
-          <div id={(isAdd ? "add" : "edit") + "_subscription_modal"} className="pr-2 max-h-[80vh] overflow-x-hidden overflow-y-scroll">
-            <form action={handleSubmit} className="text-left">
-              <FieldGroup>
-                <Field>
-                  <FieldLabel htmlFor="service_name">Service:</FieldLabel>
-                  <Select id="service_name" name="serviceName" defaultValue={sub.service}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="">Select a Service</SelectItem>
-                      {serviceOptions.map((service: string) => 
-                        <SelectItem key={"service_option_" + service} value={service}>
-                          {service}
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="service_plan_name">Plan:</FieldLabel>
-                  <Input type="text" id="service_plan_name" name="servicePlanName" defaultValue={sub.servicePlan} placeholder="Premium" />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="sub_name">Name:</FieldLabel>
-                  <Input type="text" id="sub_name" name="name" defaultValue={sub.name} placeholder="Streamer (Premium)" />
-                </Field>
-                <FieldGroup className="grid grid-cols-2">
+    <Dialog open={true}
+      onOpenChange={(open) => {
+        if (!open) {
+          closeModal();
+        }
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {isAdd ? "Add New Subscription" : "Edit Subscription"}
+          </DialogTitle>
+        </DialogHeader>
+        
+        <div id={(isAdd ? "add" : "edit") + "_subscription_modal"} className="pr-2 max-h-[80vh] overflow-x-hidden overflow-y-scroll">
+          <form onSubmit={handleSubmit(onSubmit)} className="text-left">
+            <FieldGroup>
+              <Controller
+                name="service"
+                control={control}
+                render={({ field }) => (
                   <Field>
-                    <FieldLabel htmlFor="start_date">Start Date:</FieldLabel>
-                    <Input type="date" id="start_date" name="startDate" defaultValue={dateFormat.format(sub.start)} />
+                    <FieldLabel htmlFor="service_name">Service:</FieldLabel>
+                    <Select name={field.name} id="service_name"
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">Select a Service</SelectItem>
+                        {serviceOptions.map((service: string) => 
+                          <SelectItem key={"service_option_" + service} value={service}>
+                            {service}
+                          </SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
                   </Field>
+                )} 
+              />
+              <Controller
+                name="servicePlan"
+                control={control}
+                render={({ field }) => (
                   <Field>
-                    <FieldLabel htmlFor="end_date">End Date:</FieldLabel>
-                    <Input type="date" id="end_date" name="endDate" defaultValue={dateFormat.format(sub.end)} />
+                    <FieldLabel htmlFor="service_plan_name">Plan:</FieldLabel>
+                    <Input type="text" {...field} id="service_plan_name" placeholder="Premium" />
                   </Field>
-                </FieldGroup>
-                <Field orientation="horizontal">
-                  <FieldLabel htmlFor="duration_length">Duration:</FieldLabel>
-                  <Input type="number" id="duration_length" name="durationLength" defaultValue={sub.durationLength} />
-                  <Select id="duration_unit" name="durationUnit" items={durationUnitOptions} defaultValue={sub.durationUnit}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {durationUnitOptions.map((option) => (
-                        <SelectItem key={"timeunit_option_" + option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field orientation="horizontal">
-                  <FieldLabel htmlFor="amount">Amount:</FieldLabel>
-                  <Input type="number" id="amount" name="amount" step="0.01" defaultValue={sub.priceAmount} />
-                </Field>
-                <Field orientation="horizontal">
-                  <FieldLabel htmlFor="total_amount">Total:</FieldLabel>
-                  <Input type="number" id="total_amount" name="totalAmount" step="0.01" defaultValue={sub.totalAmount} />
-                </Field>
-                <Field orientation="horizontal">
-                  <FieldLabel htmlFor="status">Status:</FieldLabel>
-                  <Select id="status" name="status" defaultValue={sub.status}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.values(SubscriptionStatus).map((status: string) => (
-                        <SelectItem key={"status_option_" + status} value={status}>
-                          {status}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field orientation="horizontal">
-                  <FieldLabel htmlFor="is_auto_renew">Auto-Renew:</FieldLabel>
-                  <Checkbox id="is_auto_renew" name="isAutoRenew" defaultChecked={sub.isAutoRenew} />
-                </Field>
-                <Field>
-                  <Button type="submit">
-                    Save
-                  </Button>
-                </Field>
-              </FieldGroup>
-            </form>
-          </div>
+                )}
+              />
+              <Controller
+                name="name"
+                control={control}
+                render={({ field }) => (
+                  <Field>
+                    <FieldLabel htmlFor="sub_name">Name:</FieldLabel>
+                    <Input type="text" {...field} id="sub_name" placeholder="Streamer (Premium)" />
+                  </Field>
+                )}
+              />
 
-        </DialogContent>
-      </Dialog>
-    </>
+              <FieldGroup className="grid grid-cols-2">
+                <Controller
+                  name="startDate"
+                  control={control}
+                  render={({ field }) => (
+                    <Field>
+                      <FieldLabel htmlFor="start_date">Start Date:</FieldLabel>
+                      <Input type="date" {...field} id="start_date" />
+                    </Field>
+                  )}
+                />
+                <Controller
+                  name="endDate"
+                  control={control}
+                  render={({ field }) => (
+                    <Field>
+                      <FieldLabel htmlFor="end_date">End Date:</FieldLabel>
+                      <Input type="date" {...field} id="end_date" />
+                    </Field>
+                  )}
+                />
+              </FieldGroup>
+              
+              <Field orientation="horizontal">
+                <FieldLabel htmlFor="duration_length">Duration:</FieldLabel>
+                <Controller
+                  name="durationLength"
+                  control={control}
+                  render={({ field }) => (
+                    <Input type="number" {...field} id="duration_length" />
+                  )}
+                />
+                <Controller
+                  name="durationUnit"
+                  control={control}
+                  render={({ field }) => (
+                    <Select name={field.name} id="duration_unit" items={durationUnitOptions}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {durationUnitOptions.map((option) => (
+                          <SelectItem key={"timeunit_option_" + option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
+
+              <Controller
+                name="amount"
+                control={control}
+                render={({ field }) => (
+                  <Field orientation="horizontal">
+                    <FieldLabel htmlFor="amount">Amount:</FieldLabel>
+                    <Input type="number" {...field} id="amount" step="0.01" />
+                  </Field>
+                )}
+              />
+              <Controller
+                name="totalAmount"
+                control={control}
+                render={({ field }) => (
+                  <Field orientation="horizontal">
+                    <FieldLabel htmlFor="total_amount">Total:</FieldLabel>
+                    <Input type="number" {...field} id="total_amount" step="0.01" />
+                  </Field>
+                )}
+              />
+
+              <Controller
+                name="status"
+                control={control}
+                render={({ field }) => (
+                  <Field orientation="horizontal">
+                    <FieldLabel htmlFor="status">Status:</FieldLabel>
+                    <Select name={field.name} id="status"
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.values(SubscriptionStatus).map((status: string) => (
+                          <SelectItem key={"status_option_" + status} value={status}>
+                            {status}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                )}
+              />
+              
+              <Controller
+                name="isAutoRenew"
+                control={control}
+                render={({ field }) => (
+                  <Field orientation="horizontal">
+                    <FieldLabel htmlFor="is_auto_renew">Auto-Renew:</FieldLabel>
+                    <Checkbox id="is_auto_renew"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </Field>
+                )} 
+              />
+
+              <Field>
+                <Button type="submit">
+                  Save
+                </Button>
+              </Field>
+            </FieldGroup>
+          </form>
+        </div>
+
+      </DialogContent>
+    </Dialog>
   );
 }
 
