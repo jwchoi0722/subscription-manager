@@ -1,4 +1,5 @@
 import { useForm, Controller, type SubmitHandler } from 'react-hook-form'
+import { z } from 'zod'
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { FieldGroup, Field, FieldLabel } from "@/components/ui/field"
@@ -40,10 +41,30 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
     onSave: (subscription: Subscription) => void 
   }) 
 {
+  const SubscriptionFormSchema = z.object({
+    service: z.string(),
+    servicePlan: z.string(),
+    name: z.string(),
+    status: z.string().refine((val) => Object.values(SubscriptionStatus).includes(val as SubscriptionStatus)),
+    startDate: z.iso.date(),
+    endDate: z.iso.date(),
+    durationLength: z.number(),
+    durationUnit: z.string().refine((val) => Object.values(TimeUnit).includes(val as TimeUnit)),
+    amount: z.number(),
+    priceCurrency: z.string(),
+    totalAmount: z.number(),
+    isAutoRenew: z.boolean(),
+    isChanged: z.boolean()
+  })
+  .refine(({ startDate, endDate }) => startDate <= endDate, {
+    error: "End Date must be on or after Start Date",
+    path: ["endDate"]
+  });
+
   const today: Date = getCurrDate();
   const monthAfter: Date = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate() - 1);
   
-  const blankFormData: SubscriptionFormData = {
+  const initialFormData: SubscriptionFormData = initSubscription == null ? {
     service: "",
     servicePlan: "",
     name: "",
@@ -57,8 +78,7 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
     totalAmount: 0,
     isAutoRenew: true,
     isChanged: false,
-  };
-  let defaultFormData: SubscriptionFormData = initSubscription == null ? blankFormData : {
+  } : {
     service: initSubscription.service,
     servicePlan: initSubscription.servicePlan,
     name: initSubscription.name,
@@ -75,10 +95,16 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
   };
 
   const { control, handleSubmit } = useForm({
-    defaultValues: defaultFormData
+    defaultValues: initialFormData
   });
 
   const onSubmit: SubmitHandler<SubscriptionFormData> = (formData: SubscriptionFormData) => {
+    const validationResult = SubscriptionFormSchema.safeParse(formData);
+    if (!validationResult.success) {
+      console.log("validation error: " + validationResult.error);
+      return;
+    }
+
     let id: number;
     if (initSubscription == null) {
       id = Math.floor(new Date().getTime() / 10);

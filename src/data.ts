@@ -39,7 +39,7 @@ export const SubscriptionStatus = {
   Subscribed: "Subscribed",
   Expired: "Expired",
   Changed: "Changed"
-}
+} as const;
 export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus];
 
 const testSubscriptions: Subscription[] = [
