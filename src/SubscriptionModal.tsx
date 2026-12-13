@@ -28,7 +28,7 @@ const subscriptionFormSchema = z.object({
   startDate: z.iso.date(),
   endDate: z.iso.date(),
   durationLength: z.coerce.number<number>()
-    .min(1), // <input type="number"> returns string, needs to be coerced to number
+    .min(1, "Must be 1 or higher."), // <input type="number"> returns string, needs to be coerced to number
   durationUnit: z.string()
     .refine((val) => Object.values(TimeUnit).includes(val as TimeUnit)),
   amount: z.coerce.number<number>(), // <input type="number"> returns string, needs to be coerced to number
@@ -38,8 +38,8 @@ const subscriptionFormSchema = z.object({
   isChanged: z.boolean()
 })
 .refine(({ startDate, endDate }) => startDate <= endDate, {
-  error: "End Date must be on or after Start Date",
-  path: ["endDate"]
+  error: "End Date must be on or after Start Date.",
+  path: ["startDate"]
 });
 type SubscriptionFormSchema = z.infer<typeof subscriptionFormSchema>;
 
@@ -200,62 +200,65 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                 <Controller
                   name="startDate"
                   control={control}
-                  render={({ field }) => (
+                  render={({ field, fieldState }) => (
                     <Field>
                       <FieldLabel htmlFor="start_date">Start Date:</FieldLabel>
-                      <Input type="date" {...field} id="start_date" />
+                      <Input type="date" id="start_date" {...field} />
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
                 />
                 <Controller
                   name="endDate"
                   control={control}
-                  render={({ field, fieldState }) => (
+                  render={({ field }) => (
                     <Field>
                       <FieldLabel htmlFor="end_date">End Date:</FieldLabel>
-                      <Input type="date" id="end_date" 
-                        {...field} aria-invalid={fieldState.invalid} />
-                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                      <Input type="date" id="end_date" {...field} />
                     </Field>
                   )}
                 />
               </FieldGroup>
               
-              <Field orientation="horizontal">
+              <FieldGroup className="grid grid-cols-3">
                 <Controller
                   name="durationLength"
                   control={control}
                   render={({ field, fieldState }) => (
-                    <>
-                      <FieldLabel htmlFor="duration_length">Duration:</FieldLabel>
-                      <Input type="number" id="duration_length"
-                        {...field} aria-invalid={fieldState.invalid} />
+                    <Field className="col-span-2">
+                      <div className="flex">
+                        <FieldLabel htmlFor="duration_length">Duration:</FieldLabel>
+                        <Input type="number" id="duration_length"
+                          {...field} aria-invalid={fieldState.invalid} />
+                      </div>
                       {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                    </>
+                    </Field>
                   )}
                 />
                 <Controller
                   name="durationUnit"
                   control={control}
                   render={({ field }) => (
-                    <Select name={field.name} id="duration_unit" items={durationUnitOptions}
-                      value={field.value}
-                      onValueChange={field.onChange}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {durationUnitOptions.map((option) => (
-                          <SelectItem key={"timeunit_option_" + option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Field className="col-span-1">
+                      <Select name={field.name} id="duration_unit" items={durationUnitOptions}
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {durationUnitOptions.map((option) => (
+                            <SelectItem key={"timeunit_option_" + option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
                   )}
                 />
-              </Field>
+              </FieldGroup>
 
               <Controller
                 name="amount"
