@@ -174,10 +174,12 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
               <Controller
                 name="servicePlan"
                 control={control}
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <Field>
                     <FieldLabel htmlFor="service_plan_name">Plan:</FieldLabel>
-                    <Input type="text" {...field} id="service_plan_name" placeholder="Premium" />
+                    <Input type="text" id="service_plan_name" 
+                      {...field} placeholder="Premium" aria-invalid={fieldState.invalid} />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
               />
@@ -187,7 +189,8 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                 render={({ field, fieldState }) => (
                   <Field>
                     <FieldLabel htmlFor="sub_name">Name:</FieldLabel>
-                    <Input type="text" {...field} id="sub_name" placeholder="Streamer (Premium)" />
+                    <Input type="text" id="sub_name" 
+                      {...field} placeholder="Streamer (Premium)" aria-invalid={fieldState.invalid} />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
@@ -210,7 +213,8 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                   render={({ field, fieldState }) => (
                     <Field>
                       <FieldLabel htmlFor="end_date">End Date:</FieldLabel>
-                      <Input type="date" {...field} id="end_date" />
+                      <Input type="date" id="end_date" 
+                        {...field} aria-invalid={fieldState.invalid} />
                       {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
@@ -224,7 +228,8 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                   render={({ field, fieldState }) => (
                     <>
                       <FieldLabel htmlFor="duration_length">Duration:</FieldLabel>
-                      <Input type="number" {...field} id="duration_length" />
+                      <Input type="number" id="duration_length"
+                        {...field} aria-invalid={fieldState.invalid} />
                       {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </>
                   )}
@@ -258,7 +263,8 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                 render={({ field, fieldState }) => (
                   <Field orientation="horizontal">
                     <FieldLabel htmlFor="amount">Amount:</FieldLabel>
-                    <Input type="number" {...field} id="amount" step="0.01" />
+                    <Input type="number" id="amount" 
+                      {...field} step="0.01" aria-invalid={fieldState.invalid}  />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
@@ -269,7 +275,8 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                 render={({ field, fieldState }) => (
                   <Field orientation="horizontal">
                     <FieldLabel htmlFor="total_amount">Total:</FieldLabel>
-                    <Input type="number" {...field} id="total_amount" step="0.01" />
+                    <Input type="number" id="total_amount"
+                      {...field} step="0.01" aria-invalid={fieldState.invalid} />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
