@@ -59,7 +59,7 @@ function Services() {
       <h1>Services</h1>
       {
         isAddModalOpen && (
-          <ServiceModal isEdit={false} onSubmit={onSubmit} closeModal={closeModal} />
+          <ServiceModal isEdit={false} onSave={onSubmit} closeModal={closeModal} />
         )
       }
       <Button onClick={() => {setIsAddModalOpen(true)}}>
