@@ -53,7 +53,7 @@ function ServiceDetails() {
       </Button>
       {
         isEditMode ? 
-        (<ServiceModal isEdit={true} initValues={service} closeModal={closeModal} onSubmit={onSubmit} />) :
+        (<ServiceModal isEdit={true} initService={service} closeModal={closeModal} onSave={onSubmit} />) :
         (<div className="py-4">
           <h2>Info</h2>
           <div className="py-1">
