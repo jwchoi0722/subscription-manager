@@ -1,8 +1,9 @@
 import { useForm, Controller, type SubmitHandler } from 'react-hook-form'
+import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from 'zod'
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { FieldGroup, Field, FieldLabel } from "@/components/ui/field"
+import { FieldGroup, Field, FieldLabel, FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -12,25 +13,35 @@ import type { Subscription } from "./data";
 import { TimeUnit, SubscriptionStatus } from "./data";
 import { getCurrDate, convertDashedStringToDate } from "./dateTimeService";
 
-type SubscriptionFormData = {
-  service: string
-  servicePlan: string
-  name: string
-  status: SubscriptionStatus
-  startDate: string
-  endDate: string
-  durationLength: number
-  durationUnit: TimeUnit
-  amount: number
-  priceCurrency: string
-  totalAmount: number
-  isAutoRenew: boolean
-  isChanged: boolean
-}
-
 const durationUnitOptions: { label: string, value: string }[] = Object.values(TimeUnit).map((unit: string) => ({ label: unit.toLowerCase(), value: unit }));
 
 const dateFormat = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }); // en-CA format returns YYYY-MM-DD
+
+const subscriptionFormSchema = z.object({
+  service: z.string(),
+  servicePlan: z.string()
+    .max(100, "Service Plan cannot be longer than 100 characters."),
+  name: z.string()
+    .max(100, "Name cannot be longer than 100 characters."),
+  status: z.string()
+    .refine((val) => Object.values(SubscriptionStatus).includes(val as SubscriptionStatus)),
+  startDate: z.iso.date(),
+  endDate: z.iso.date(),
+  durationLength: z.coerce.number<number>()
+    .min(1), // <input type="number"> returns string, needs to be coerced to number
+  durationUnit: z.string()
+    .refine((val) => Object.values(TimeUnit).includes(val as TimeUnit)),
+  amount: z.coerce.number<number>(), // <input type="number"> returns string, needs to be coerced to number
+  priceCurrency: z.string(),
+  totalAmount: z.coerce.number<number>(), // <input type="number"> returns string, needs to be coerced to number
+  isAutoRenew: z.boolean(),
+  isChanged: z.boolean()
+})
+.refine(({ startDate, endDate }) => startDate <= endDate, {
+  error: "End Date must be on or after Start Date",
+  path: ["endDate"]
+});
+type SubscriptionFormSchema = z.infer<typeof subscriptionFormSchema>;
 
 function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal, onSave }: 
   { 
@@ -41,30 +52,10 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
     onSave: (subscription: Subscription) => void 
   }) 
 {
-  const SubscriptionFormSchema = z.object({
-    service: z.string(),
-    servicePlan: z.string(),
-    name: z.string(),
-    status: z.string().refine((val) => Object.values(SubscriptionStatus).includes(val as SubscriptionStatus)),
-    startDate: z.iso.date(),
-    endDate: z.iso.date(),
-    durationLength: z.number(),
-    durationUnit: z.string().refine((val) => Object.values(TimeUnit).includes(val as TimeUnit)),
-    amount: z.number(),
-    priceCurrency: z.string(),
-    totalAmount: z.number(),
-    isAutoRenew: z.boolean(),
-    isChanged: z.boolean()
-  })
-  .refine(({ startDate, endDate }) => startDate <= endDate, {
-    error: "End Date must be on or after Start Date",
-    path: ["endDate"]
-  });
-
   const today: Date = getCurrDate();
   const monthAfter: Date = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate() - 1);
   
-  const initialFormData: SubscriptionFormData = initSubscription == null ? {
+  const initialFormData: SubscriptionFormSchema = initSubscription == null ? {
     service: "",
     servicePlan: "",
     name: "",
@@ -94,12 +85,14 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
     isChanged: initSubscription.isChanged,
   };
 
-  const { control, handleSubmit } = useForm({
+  const { control, handleSubmit } = useForm<SubscriptionFormSchema>({
+    resolver: zodResolver(subscriptionFormSchema),
+    mode: "onChange",
     defaultValues: initialFormData
   });
 
-  const onSubmit: SubmitHandler<SubscriptionFormData> = (formData: SubscriptionFormData) => {
-    const validationResult = SubscriptionFormSchema.safeParse(formData);
+  const onSubmit: SubmitHandler<SubscriptionFormSchema> = (formData: SubscriptionFormSchema) => {
+    const validationResult = subscriptionFormSchema.safeParse(formData);
     if (!validationResult.success) {
       console.log("validation error: " + validationResult.error);
       return;
@@ -118,11 +111,11 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
       service: formData.service,
       servicePlan: formData.servicePlan,
       name: formData.name,
-      status: formData.status,
+      status: formData.status as SubscriptionStatus,
       start: convertDashedStringToDate(formData.startDate),
       end: convertDashedStringToDate(formData.endDate),
       durationLength: formData.durationLength,
-      durationUnit: formData.durationUnit,
+      durationUnit: formData.durationUnit as TimeUnit,
       priceAmount: formData.amount,
       priceCurrency: "CAD",
       totalAmount: formData.totalAmount,
@@ -191,10 +184,11 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
               <Controller
                 name="name"
                 control={control}
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <Field>
                     <FieldLabel htmlFor="sub_name">Name:</FieldLabel>
                     <Input type="text" {...field} id="sub_name" placeholder="Streamer (Premium)" />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
               />
@@ -213,22 +207,26 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                 <Controller
                   name="endDate"
                   control={control}
-                  render={({ field }) => (
+                  render={({ field, fieldState }) => (
                     <Field>
                       <FieldLabel htmlFor="end_date">End Date:</FieldLabel>
                       <Input type="date" {...field} id="end_date" />
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
                 />
               </FieldGroup>
               
               <Field orientation="horizontal">
-                <FieldLabel htmlFor="duration_length">Duration:</FieldLabel>
                 <Controller
                   name="durationLength"
                   control={control}
-                  render={({ field }) => (
-                    <Input type="number" {...field} id="duration_length" />
+                  render={({ field, fieldState }) => (
+                    <>
+                      <FieldLabel htmlFor="duration_length">Duration:</FieldLabel>
+                      <Input type="number" {...field} id="duration_length" />
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    </>
                   )}
                 />
                 <Controller
@@ -257,20 +255,22 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
               <Controller
                 name="amount"
                 control={control}
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <Field orientation="horizontal">
                     <FieldLabel htmlFor="amount">Amount:</FieldLabel>
                     <Input type="number" {...field} id="amount" step="0.01" />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
               />
               <Controller
                 name="totalAmount"
                 control={control}
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <Field orientation="horizontal">
                     <FieldLabel htmlFor="total_amount">Total:</FieldLabel>
                     <Input type="number" {...field} id="total_amount" step="0.01" />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
               />
