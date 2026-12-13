@@ -85,7 +85,7 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
     isChanged: initSubscription.isChanged,
   };
 
-  const { control, handleSubmit } = useForm<SubscriptionFormSchema>({
+  const { control, handleSubmit, formState: { isValid, isSubmitting } } = useForm<SubscriptionFormSchema>({
     resolver: zodResolver(subscriptionFormSchema),
     mode: "onChange",
     defaultValues: initialFormData
@@ -322,7 +322,7 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
               />
 
               <Field>
-                <Button type="submit">
+                <Button type="submit" disabled={!isValid || isSubmitting}>
                   Save
                 </Button>
               </Field>
