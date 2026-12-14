@@ -98,16 +98,8 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
       return;
     }
 
-    let id: number;
-    if (initSubscription == null) {
-      id = Math.floor(new Date().getTime() / 10);
-    }
-    else {
-      id = initSubscription.id;
-    }
-    
     const newSub: Subscription = {
-      id: id,
+      id: initSubscription?.id ?? -1,
       service: formData.service,
       servicePlan: formData.servicePlan,
       name: formData.name,

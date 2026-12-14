@@ -76,7 +76,7 @@ function ServiceModal({ initService, isEdit, closeModal, onSave }: { initService
     }
 
     const service: Service = {
-      id: (isEdit && initService !== undefined ? initService.id : Math.floor(Date.now() / 10)),
+      id: initService?.id ?? -1,
       name: formData.name,
       homeUrl: formData.homeUrl,
       accountUrl: formData.accountUrl,

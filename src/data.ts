@@ -219,7 +219,14 @@ const testServices: Service[] = [
     accountUrl: "https://accounts.spotify.com",
     color: "#20d05d"
   }
-]
+];
+
+/*
+  TODO: placeholder
+ */
+function generateId(): number {
+  return Math.floor(new Date().getTime() / 10);
+}
 
 const SUBSCRIPTIONS_STORAGE_KEY = "subscriptions";
 const SERVICES_STORAGE_KEY = "services";
@@ -245,6 +252,7 @@ export function getSubscriptionsByService(service: string): Subscription[] {
 }
 
 export function addSubscription(subscription: Subscription): void {
+  subscription.id = generateId();
   localStorage.setItem(SUBSCRIPTIONS_STORAGE_KEY, JSON.stringify([...getSubscriptions(), subscription]));
 }
 
@@ -274,6 +282,7 @@ export function getService(id: number): Service | undefined {
 }
 
 export function addService(service: Service): void {
+  service.id = generateId();
   localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify([...getServices(), service]));
 }
 

@@ -20,7 +20,7 @@ function SubscriptionDetails({ sub, closeModal, openEditModal, openDeleteDialog,
       return;
     }
 
-    let renewedSub: Subscription = { ...sub, id: Math.floor(new Date().getTime() / 10) };
+    let renewedSub: Subscription = { ...sub, id: -1 };
     let renewedStart: Date = new Date(sub.end);
     renewedStart.setDate(renewedStart.getDate() + 1);
     let renewedEnd: Date = new Date(renewedStart);
