@@ -29,7 +29,7 @@ function MonthView({ subs, services, onAdd, onEdit, onDelete }:
     services: Service[],
     onAdd: (subscription: Subscription) => void, 
     onEdit: (id: number, subscription: Subscription) => void, 
-    onDelete: (id: number) => void
+    onDelete: (subscription: Subscription) => void
   }) 
 {
   const today: Date = getCurrDate();
