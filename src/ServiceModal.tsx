@@ -31,9 +31,11 @@ const serviceFormSchema = z.object({
   name: z.string()
     .max(100, "Name cannot be longer than 100 characters."),
   homeUrl: z.url("Invalid URL.")
-    .max(200, "URL cannot be longer than 200 characters."),
+    .max(200, "URL cannot be longer than 200 characters.")
+    .or(z.literal('')),
   accountUrl: z.url("Invalid URL.")
-    .max(200, "URL cannot be longer than 200 characters."),
+    .max(200, "URL cannot be longer than 200 characters.")
+    .or(z.literal('')),
   color: z.stringFormat("color-hex", validateColorString, 
     "Invalid color (requires #RRGGBB or #RGB format).")
 });
