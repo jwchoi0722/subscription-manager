@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Button } from "@/components/ui/button"
 import { Table, TableHeader, TableHead, TableRow, TableBody, TableCell } from "@/components/ui/table"
+import { toast } from "@/components/ui/toast"
 import { ArrowLeft } from 'lucide-react';
 
 import { getService, getSubscriptionsByService, updateService, SubscriptionStatus } from './data.ts'
@@ -34,6 +35,10 @@ function ServiceDetails() {
 
   function onSubmit(updatedService: Service): void {
     updateService(service.id, updatedService);
+    toast.add({
+      type: "success",
+      description: `"${updatedService.name}" service has been updated.` 
+    });
 
     closeModal();
   }

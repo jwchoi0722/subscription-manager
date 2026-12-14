@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from "@/components/ui/button"
+import { toast } from "@/components/ui/toast"
 
 import ServiceModal from './ServiceModal.tsx'
 
@@ -44,8 +45,12 @@ function Services() {
   }
   const activeServices: ServiceListModel[] = Array.from(activeServicesMap.values());
 
-  function onSubmit(service: Service): void {
+  function onAdd(service: Service): void {
     addService(service);
+    toast.add({
+      type: "success",
+      description: `"${service.name}" service has been created.` 
+    });
 
     closeModal();
   }
@@ -59,7 +64,7 @@ function Services() {
       <h1>Services</h1>
       {
         isAddModalOpen && (
-          <ServiceModal isEdit={false} onSave={onSubmit} closeModal={closeModal} />
+          <ServiceModal isEdit={false} onSave={onAdd} closeModal={closeModal} />
         )
       }
       <Button onClick={() => {setIsAddModalOpen(true)}}>

@@ -3,6 +3,7 @@ import { clsx } from 'clsx'
 import { useState, lazy } from 'react';
 
 import { EventCalendar } from '@/components/event-calendar'
+import { toast } from "@/components/ui/toast"
 
 import SubscriptionDetails from './SubscriptionDetails';
 const SubscriptionModal = lazy(() => import('./SubscriptionModal'));
@@ -63,14 +64,26 @@ function Calendar() {
   const onAdd = (subscription: Subscription) => {
     addFunc(subscription);
     addSubscription(subscription);
+    toast.add({
+      type: "success",
+      description: `"${subscription.name}" subscription has been created.` 
+    });
   };
   const onEdit = (subscription: Subscription) => {
     editFunc(subscription.id, subscription);
     updateSubscription(subscription.id, subscription); // TODO func signature
+    toast.add({
+      type: "success",
+      description: `"${subscription.name}" subscription has been updated.` 
+    });
   };
-  const onDelete = (id: number) => {
-    deleteFunc(id);
-    deleteSubscription(id);
+  const onDelete = (subscription: Subscription) => {
+    deleteFunc(subscription.id);
+    deleteSubscription(subscription.id);
+    toast.add({
+      type: "success",
+      description: `"${subscription.name}" subscription has been deleted.` 
+    });
   }
 
   const onEventClick = (info: { event: { id: string, title: string }, jsEvent: { clientX: number, clientY: number } }) => {

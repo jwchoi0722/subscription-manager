@@ -6,7 +6,7 @@ import type { Subscription } from "./data";
 function SubscriptionDialog({ subscription, onSubmit, close }: 
   { 
     subscription: Subscription | null,
-    onSubmit: (id: number) => void, 
+    onSubmit: (sub: Subscription) => void, 
     close: () => void 
   }) 
 {
@@ -34,7 +34,7 @@ function SubscriptionDialog({ subscription, onSubmit, close }:
         <DialogFooter>
           <DialogClose render={<Button variant="outline">Cancel</Button>} />
           <Button onClick={() => {
-            onSubmit(subscription.id);
+            onSubmit(subscription);
             close();
           }}>
             Delete
