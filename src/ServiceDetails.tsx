@@ -57,28 +57,28 @@ function ServiceDetails() {
         EDIT
       </Button>
       {
-        isEditMode ? 
-        (<ServiceModal isEdit={true} initService={service} closeModal={closeModal} onSave={onSubmit} />) :
-        (<div className="py-4">
-          <h2>Info</h2>
-          <div className="py-1">
-            <span>Color: </span>
-            <span className="p-2" style={{ backgroundColor: service.color }}>{service.color}</span>
-          </div>
-          <div className="py-1">
-            <span>Website: </span>
-            <Link className="underline" to={service.homeUrl ?? ""} target="_blank">
-              {service.homeUrl}
-            </Link>
-          </div>
-          <div className="py-1">
-            <span>Manage Account: </span>
-            <Link className="underline" to={service.accountUrl ?? ""} target="_blank">
-              {service.accountUrl}
-            </Link>
-          </div>
-        </div>)
+        isEditMode &&
+        <ServiceModal isEdit={true} initService={service} closeModal={closeModal} onSave={onSubmit} />
       }
+      <div className="py-4">
+        <h2>Info</h2>
+        <div className="py-1">
+          <span>Color: </span>
+          <span className="p-2" style={{ backgroundColor: service.color }}>{service.color}</span>
+        </div>
+        <div className="py-1">
+          <span>Website: </span>
+          <Link className="underline" to={service.homeUrl ?? ""} target="_blank">
+            {service.homeUrl}
+          </Link>
+        </div>
+        <div className="py-1">
+          <span>Manage Account: </span>
+          <Link className="underline" to={service.accountUrl ?? ""} target="_blank">
+            {service.accountUrl}
+          </Link>
+        </div>
+      </div>
       
       <div className="py-4">
         <h2>Subscriptions</h2>
