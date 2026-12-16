@@ -208,6 +208,7 @@ function Calendar() {
       {
         isDetailsModalOpen &&
         <SubscriptionDetails sub={detailsModalValues}
+          serviceProps={detailsModalValues == null ? undefined : serviceProps.get(detailsModalValues.service)}
           closeModal={() => {
             setSelectedSub(null);
             setIsDetailsModalOpen(false);

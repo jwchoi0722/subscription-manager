@@ -1,11 +1,15 @@
+import { Link } from "react-router"
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { SquareArrowOutUpRightIcon } from "lucide-react"
 
 import { TimeUnit, SubscriptionStatus, type Subscription } from "./data";
 
-function SubscriptionDetails({ sub, closeModal, openEditModal, openDeleteDialog, openAddModal }: 
+function SubscriptionDetails({ sub, serviceProps, closeModal, openEditModal, openDeleteDialog, openAddModal }: 
   {
     sub: Subscription | null,
+    serviceProps?: { color: string, link: string },
     closeModal: () => void,
     openEditModal: () => void,
     openDeleteDialog: () => void,
@@ -73,9 +77,10 @@ function SubscriptionDetails({ sub, closeModal, openEditModal, openDeleteDialog,
             <Button id="sub_details_renew_button" onClick={() => onRenewClick()}>RENEW</Button>
           </div>
           
-          <div>
+          <div className="flex gap-1">
             <span>Service: </span>
             <span>{sub.service}</span>
+            {serviceProps && <Link to={serviceProps.link} target="_blank"><SquareArrowOutUpRightIcon className="w-3/4" /></Link>}
           </div>
           <div>
             <span>Plan: </span>
