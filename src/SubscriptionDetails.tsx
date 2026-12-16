@@ -2,9 +2,12 @@ import { Link } from "react-router"
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
 import { SquareArrowOutUpRightIcon } from "lucide-react"
 
 import { TimeUnit, SubscriptionStatus, type Subscription } from "./data";
+
+const dateFormat = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }); // en-CA format returns YYYY-MM-DD
 
 function SubscriptionDetails({ sub, serviceProps, closeModal, openEditModal, openDeleteDialog, openAddModal }: 
   {
@@ -70,40 +73,41 @@ function SubscriptionDetails({ sub, serviceProps, closeModal, openEditModal, ope
             {sub.name}
           </DialogTitle>
         </DialogHeader>
+
         <div id={"sub-details-" + sub.id} >
-          <div className="py-2">
+          <div className="pb-3">
             <Button className="modal-edit-button" onClick={() => openEditModal()}>EDIT</Button>
             <Button className="modal-delete-button" onClick={() => openDeleteDialog()}>DEL</Button>
             <Button id="sub_details_renew_button" onClick={() => onRenewClick()}>RENEW</Button>
           </div>
           
-          <div className="flex gap-1">
-            <span>Service: </span>
+          <div className="flex items-center gap-2">
+            <Label>Service: </Label>
             <span>{sub.service}</span>
             {serviceProps && <Link to={serviceProps.link} target="_blank"><SquareArrowOutUpRightIcon className="w-3/4" /></Link>}
           </div>
-          <div>
-            <span>Plan: </span>
+          <div className="flex items-center gap-1">
+            <Label>Plan: </Label>
             <span>{sub.servicePlan}</span>
           </div>
-          <div>
-            <span>Start Date: </span>
-            <span>{sub.start.toISOString().slice(0, 10)}</span>
+          <div className="flex items-center gap-2">
+            <Label>Start Date: </Label>
+            <span>{dateFormat.format(sub.start)}</span>
           </div>
-          <div>
-            <span>End Date: </span>
-            <span>{sub.end.toISOString().slice(0, 10)}</span>
+          <div className="flex items-center gap-2">
+            <Label>End Date: </Label>
+            <span>{dateFormat.format(sub.end)}</span>
           </div>
-          <div>
-            <span>Plan Duration: </span>
+          <div className="flex items-center gap-2">
+            <Label>Plan Duration: </Label>
             <span>{durationText}</span>
           </div>
-          <div>
-            <span>Status: </span>
+          <div className="flex items-center gap-2">
+            <Label>Status: </Label>
             <span>{sub.status}</span>
           </div>
-          <div>
-            <span>Auto-renew? </span>
+          <div className="flex items-center gap-2">
+            <Label>Auto-renew? </Label>
             <span>{sub.isAutoRenew ? "Yes" : "No"}</span>
           </div>
         </div>
