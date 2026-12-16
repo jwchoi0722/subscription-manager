@@ -77,7 +77,7 @@ function Services() {
             <p className="col-span-3">No active services.</p>
           )}
           {activeServices.map((service) => (
-            <ServiceCard service={service}/>
+            <ServiceCard service={service} key={service.id} />
           ))}
         </div>
       </div>
@@ -89,7 +89,7 @@ function Services() {
             <p className="col-span-3">No inactive services.</p>
           )}
           {inactiveServices.map((service) => (
-            <ServiceCard service={service}/>
+            <ServiceCard service={service} key={service.id} />
           ))}
         </div>
       </div>

@@ -40,7 +40,12 @@ function Calendar() {
   
   const currSubs = useSubscriptionStore((state) => state.subscriptions);
   const services = useSubscriptionStore((state) => state.services);
-  const serviceNames: string[] = services.map((ser) => ser.name);
+  const allServiceNames: string[] = [];
+  const serviceProps: Map<string, { color: string, link: string }> = new Map();
+  for (const service of services) {
+    allServiceNames.push(service.name);
+    serviceProps.set(service.name, { color: service.color ?? "", link: `/services/${service.id}` });
+  }
 
   const addFunc = useSubscriptionStore((state) => state.add);
   const editFunc = useSubscriptionStore((state) => state.edit);
@@ -170,7 +175,7 @@ function Calendar() {
     <div className="calendar-container">
       {
         isAddModalOpen &&
-        <SubscriptionModal initSubscription={detailsModalValues} serviceOptions={serviceNames}
+        <SubscriptionModal initSubscription={detailsModalValues} serviceOptions={allServiceNames}
           isAdd={true}
           onSave={onAdd} closeModal={() => setIsAddModalOpen(false)}
         />
@@ -180,6 +185,7 @@ function Calendar() {
         <CalendarDateDetails 
           date={selectedDate as Date}
           subs={currSubs.filter((sub) => selectedDate !== null && sub.start <= selectedDate && selectedDate <= sub.end)} 
+          serviceProps={serviceProps}
           closeModal={() => setIsDateDetailsOpen(false)}
         />
       }
@@ -226,7 +232,7 @@ function Calendar() {
       }
       {
         isEditModalOpen &&
-        <SubscriptionModal initSubscription={detailsModalValues} serviceOptions={serviceNames}
+        <SubscriptionModal initSubscription={detailsModalValues} serviceOptions={allServiceNames}
           isAdd={false}
           onSave={onEdit} closeModal={() => setIsEditModalOpen(false)}
         />
