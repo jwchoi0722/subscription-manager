@@ -128,8 +128,7 @@ function Calendar() {
     }
 
     setSelectedSub(sub);
-    editFunc(idNum, sub);
-    updateSubscription(idNum, sub);
+    onEdit(sub);
   };
 
   // TODO drag to resize
