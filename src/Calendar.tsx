@@ -143,6 +143,7 @@ function Calendar() {
   const events: { id: string, title: string, start: Date, end: Date, allDay: boolean }[] = [];
   for (const sub of currSubs) {
     const classes: string = clsx(
+      "font-semibold", 
       sub.status === SubscriptionStatus.Upcoming && "upcoming-event-bar italic",
       sub.status === SubscriptionStatus.Expired && "expired-event-bar",
       selectedSub?.id == sub.id && "selected-event"
