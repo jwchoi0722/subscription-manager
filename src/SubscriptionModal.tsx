@@ -170,7 +170,7 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                   <Field>
                     <FieldLabel htmlFor="service_plan_name">Plan:</FieldLabel>
                     <Input type="text" id="service_plan_name" 
-                      {...field} placeholder="Premium" aria-invalid={fieldState.invalid} />
+                      {...field} placeholder={isAdd ? "Premium" : ""} aria-invalid={fieldState.invalid} />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
@@ -182,7 +182,7 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                   <Field>
                     <FieldLabel htmlFor="sub_name">Name:</FieldLabel>
                     <Input type="text" id="sub_name" 
-                      {...field} placeholder="Streamer (Premium)" aria-invalid={fieldState.invalid} />
+                      {...field} placeholder={isAdd ? "Streamer (Premium)" : ""} aria-invalid={fieldState.invalid} />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
