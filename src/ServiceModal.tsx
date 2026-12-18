@@ -29,6 +29,7 @@ const validateColorString = function(val: string): boolean {
 
 const serviceFormSchema = z.object({
   name: z.string()
+    .min(1, "Name cannot be empty.")
     .max(100, "Name cannot be longer than 100 characters."),
   homeUrl: z.url("Invalid URL.")
     .max(200, "URL cannot be longer than 200 characters.")

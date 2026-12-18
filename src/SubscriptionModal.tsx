@@ -18,7 +18,8 @@ const durationUnitOptions: { label: string, value: string }[] = Object.values(Ti
 const dateFormat = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }); // en-CA format returns YYYY-MM-DD
 
 const subscriptionFormSchema = z.object({
-  service: z.string(),
+  service: z.string()
+    .min(1, "Must select a Service."),
   servicePlan: z.string()
     .max(100, "Service Plan cannot be longer than 100 characters."),
   name: z.string()
@@ -141,7 +142,7 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
               <Controller
                 name="service"
                 control={control}
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <Field>
                     <FieldLabel htmlFor="service_name">Service:</FieldLabel>
                     <Select name={field.name} id="service_name"
@@ -160,6 +161,7 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                         )}
                       </SelectContent>
                     </Select>
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )} 
               />
