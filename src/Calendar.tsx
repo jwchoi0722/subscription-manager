@@ -150,9 +150,14 @@ function Calendar() {
     );
 
     const eventEndDate: Date = new Date(sub.end);
-    eventEndDate.setDate(eventEndDate.getDate() + 1);
+    eventEndDate.setDate(eventEndDate.getDate() + 1); // event end is exclusive
 
-    const event = { id: String(sub.id), title: sub.name, start: sub.start, end: eventEndDate, allDay: true, 
+    const event = {
+      id: String(sub.id), 
+      title: !sub.name ? sub.service : sub.name, 
+      start: sub.start, 
+      end: eventEndDate, 
+      allDay: true, 
       className: classes,
       color: (serviceColors.get(sub.service) ?? "")
     };

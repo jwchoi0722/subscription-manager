@@ -70,11 +70,11 @@ function SubscriptionDetails({ sub, serviceProps, closeModal, openEditModal, ope
       <DialogContent showOverlay={false}>
         <DialogHeader>
           <DialogTitle>
-            {sub.name}
+            {!sub.name ? `${sub.service} subscription` : sub.name}
           </DialogTitle>
         </DialogHeader>
 
-        <div id={"sub-details-" + sub.id} >
+        <div id={"sub-details-" + sub.id} className="grid grid-flow-row gap-4">
           <div className="pb-3">
             <Button className="modal-edit-button" onClick={() => openEditModal()}>EDIT</Button>
             <Button className="modal-delete-button" onClick={() => openDeleteDialog()}>DEL</Button>
@@ -86,7 +86,7 @@ function SubscriptionDetails({ sub, serviceProps, closeModal, openEditModal, ope
             <span>{sub.service}</span>
             {serviceProps && <Link to={serviceProps.link} target="_blank"><SquareArrowOutUpRightIcon className="w-3/4" /></Link>}
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <Label>Plan: </Label>
             <span>{sub.servicePlan}</span>
           </div>
