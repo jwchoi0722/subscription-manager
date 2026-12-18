@@ -37,7 +37,7 @@ const subscriptionFormSchema = z.object({
   isAutoRenew: z.boolean(),
   isChanged: z.boolean()
 })
-.refine(({ startDate, endDate }) => startDate <= endDate, {
+.refine((data) => data.startDate <= data.endDate, {
   error: "End Date must be on or after Start Date.",
   path: ["startDate"]
 });
@@ -85,7 +85,7 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
     isChanged: initSubscription.isChanged,
   };
 
-  const { control, handleSubmit, formState: { isValid, isSubmitting } } = useForm<SubscriptionFormSchema>({
+  const { control, handleSubmit, trigger, formState: { isValid, isSubmitting } } = useForm<SubscriptionFormSchema>({
     resolver: zodResolver(subscriptionFormSchema),
     mode: "onChange",
     defaultValues: initialFormData
@@ -206,7 +206,11 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                   render={({ field }) => (
                     <Field>
                       <FieldLabel htmlFor="end_date">End Date:</FieldLabel>
-                      <Input type="date" id="end_date" {...field} />
+                      <Input type="date" id="end_date" {...field} onChange={(event) => {
+                        // manually re-trigger validation check on a linked field
+                        field.onChange(event.target.value);
+                        trigger("startDate");
+                      }} />
                     </Field>
                   )}
                 />
