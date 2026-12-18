@@ -13,7 +13,7 @@ import CalendarDateDetails from './CalendarDateDetails';
 import './Calendar.css'
 
 import { addSubscription, updateSubscription, deleteSubscription, SubscriptionStatus } from "./data";
-import { getSubscriptions, getServices } from "./data";
+import { getSubscriptions, getServices, TimeUnit } from "./data";
 import type { Subscription, Service } from "./data";
 
 import { useSubscriptionModalStore } from './store';
@@ -65,6 +65,25 @@ function Calendar() {
   const setIsEditModalOpen: (isOpen: boolean) => void = useSubscriptionModalStore((state) => state.setIsEditModalOpen);
   const isDeleteDialogOpen: boolean = useSubscriptionModalStore((state) => state.isDeleteDialogOpen);
   const setIsDeleteDialogOpen: (isOpen: boolean) => void = useSubscriptionModalStore((state) => state.setIsDeleteDialogOpen);
+
+  const generateInitSubscription = (startDate: Date = today): Subscription => {
+    return {
+      id: -1,
+      service: "",
+      servicePlan: "",
+      name: "",
+      status: SubscriptionStatus.Upcoming,
+      start: startDate,
+      end: new Date(startDate.getFullYear(), startDate.getMonth() + 1, startDate.getDate() - 1),
+      durationLength: 1,
+      durationUnit: TimeUnit.Month,
+      priceAmount: 0,
+      priceCurrency: "CAD",
+      totalAmount: 0,
+      isAutoRenew: true,
+      isChanged: false,
+    };
+  }
 
   const onAdd = (subscription: Subscription) => {
     addFunc(subscription);
@@ -180,9 +199,11 @@ function Calendar() {
     <div className="calendar-container">
       {
         isAddModalOpen &&
-        <SubscriptionModal initSubscription={detailsModalValues} serviceOptions={allServiceNames}
+        <SubscriptionModal initSubscription={detailsModalValues ?? generateInitSubscription(selectedDate ?? today)} 
+          serviceOptions={allServiceNames} 
           isAdd={true}
-          onSave={onAdd} closeModal={() => setIsAddModalOpen(false)}
+          onSave={onAdd} 
+          closeModal={() => setIsAddModalOpen(false)}
         />
       }
       {
@@ -238,7 +259,8 @@ function Calendar() {
       }
       {
         isEditModalOpen &&
-        <SubscriptionModal initSubscription={detailsModalValues} serviceOptions={allServiceNames}
+        <SubscriptionModal initSubscription={detailsModalValues ?? generateInitSubscription(today)} 
+          serviceOptions={allServiceNames}
           isAdd={false}
           onSave={onEdit} closeModal={() => setIsEditModalOpen(false)}
         />

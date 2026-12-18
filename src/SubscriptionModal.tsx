@@ -47,7 +47,7 @@ type SubscriptionFormSchema = z.infer<typeof subscriptionFormSchema>;
 function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal, onSave }: 
   { 
     isAdd: boolean, 
-    initSubscription: Subscription | null, 
+    initSubscription: Subscription, 
     serviceOptions: string[],
     closeModal: () => void, 
     onSave: (subscription: Subscription) => void 
