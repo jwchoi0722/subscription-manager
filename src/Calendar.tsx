@@ -71,7 +71,7 @@ function Calendar() {
     addSubscription(subscription);
     toast.add({
       type: "success",
-      description: `"${subscription.name}" subscription has been created.` 
+      description: `"${!subscription.name ? subscription.service : subscription.name}" subscription has been created.` 
     });
   };
   const onEdit = (subscription: Subscription) => {
@@ -79,7 +79,7 @@ function Calendar() {
     updateSubscription(subscription.id, subscription); // TODO func signature
     toast.add({
       type: "success",
-      description: `"${subscription.name}" subscription has been updated.` 
+      description: `"${!subscription.name ? subscription.service : subscription.name}" subscription has been updated.` 
     });
   };
   const onDelete = (subscription: Subscription) => {
@@ -87,7 +87,7 @@ function Calendar() {
     deleteSubscription(subscription.id);
     toast.add({
       type: "success",
-      description: `"${subscription.name}" subscription has been deleted.` 
+      description: `"${!subscription.name ? subscription.service : subscription.name}" subscription has been deleted.` 
     });
   }
 
