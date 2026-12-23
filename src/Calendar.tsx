@@ -19,6 +19,8 @@ import type { Subscription, Service } from "./data";
 import { useSubscriptionModalStore } from './store';
 import { getCurrDate } from './dateTimeService';
 
+const RECENT_SERVICE_PLANS_MAX_COUNT: number = 3;
+
 interface SubscriptionsState {
   subscriptions: Subscription[]
   services: Service[]
@@ -40,12 +42,6 @@ function Calendar() {
   
   const currSubs = useSubscriptionStore((state) => state.subscriptions);
   const services = useSubscriptionStore((state) => state.services);
-  const allServiceNames: string[] = [];
-  const serviceProps: Map<string, { color: string, link: string }> = new Map();
-  for (const service of services) {
-    allServiceNames.push(service.name);
-    serviceProps.set(service.name, { color: service.color ?? "", link: `/services/${service.id}` });
-  }
 
   const addFunc = useSubscriptionStore((state) => state.add);
   const editFunc = useSubscriptionStore((state) => state.edit);
@@ -183,6 +179,22 @@ function Calendar() {
 
     events.push(event);
   }
+
+  const serviceProps: Map<string, { color: string, link: string, planNames: Set<string> }> = new Map();
+  for (const service of services) {
+    serviceProps.set(service.name, { color: service.color ?? "", link: `/services/${service.id}`, planNames: new Set() });
+  }
+  for (let i: number = currSubs.length - 1; i >= 0; i--) {
+    const sub: Subscription = currSubs[i];
+    const props = serviceProps.get(sub.service);
+    if (props !== undefined) {
+      const plans: Set<string> = props.planNames;
+      if (plans.size >= RECENT_SERVICE_PLANS_MAX_COUNT) {
+        continue;
+      }
+      plans.add(sub.servicePlan);
+    }
+  }
   
   const addSubscriptionButton = {
     text: "+ Add New",
@@ -200,7 +212,7 @@ function Calendar() {
       {
         isAddModalOpen &&
         <SubscriptionModal initSubscription={detailsModalValues ?? generateInitSubscription(selectedDate ?? today)} 
-          serviceOptions={allServiceNames} 
+          serviceProps={serviceProps} 
           isAdd={true}
           onSave={onAdd} 
           closeModal={() => setIsAddModalOpen(false)}
@@ -260,7 +272,7 @@ function Calendar() {
       {
         isEditModalOpen &&
         <SubscriptionModal initSubscription={detailsModalValues ?? generateInitSubscription(today)} 
-          serviceOptions={allServiceNames}
+          serviceProps={serviceProps}
           isAdd={false}
           onSave={onEdit} closeModal={() => setIsEditModalOpen(false)}
         />

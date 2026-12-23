@@ -1,4 +1,4 @@
-import { useForm, Controller, type SubmitHandler } from 'react-hook-form'
+import { useForm, useWatch, Controller, type SubmitHandler } from 'react-hook-form'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from 'zod'
 
@@ -8,10 +8,11 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 import type { Subscription } from "./data";
 import { TimeUnit, SubscriptionStatus } from "./data";
-import { getCurrDate, convertDashedStringToDate } from "./dateTimeService";
+import { convertDashedStringToDate } from "./dateTimeService";
 
 const durationUnitOptions: { label: string, value: string }[] = Object.values(TimeUnit).map((unit: string) => ({ label: unit.toLowerCase(), value: unit }));
 
@@ -44,33 +45,16 @@ const subscriptionFormSchema = z.object({
 });
 type SubscriptionFormSchema = z.infer<typeof subscriptionFormSchema>;
 
-function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal, onSave }: 
+function SubscriptionModal({ isAdd, initSubscription, serviceProps, closeModal, onSave }: 
   { 
     isAdd: boolean, 
     initSubscription: Subscription, 
-    serviceOptions: string[],
+    serviceProps: Map<string, { color: string, link: string, planNames: Set<string> }>,
     closeModal: () => void, 
     onSave: (subscription: Subscription) => void 
   }) 
 {
-  const today: Date = getCurrDate();
-  const monthAfter: Date = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate() - 1);
-  
-  const initialFormData: SubscriptionFormSchema = initSubscription == null ? {
-    service: "",
-    servicePlan: "",
-    name: "",
-    status: SubscriptionStatus.Upcoming,
-    startDate: dateFormat.format(today),
-    endDate: dateFormat.format(monthAfter),
-    durationLength: 1,
-    durationUnit: TimeUnit.Month,
-    amount: 0,
-    priceCurrency: "CAD",
-    totalAmount: 0,
-    isAutoRenew: true,
-    isChanged: false,
-  } : {
+  const initialFormData: SubscriptionFormSchema = {
     service: initSubscription.service,
     servicePlan: initSubscription.servicePlan,
     name: initSubscription.name,
@@ -91,6 +75,8 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
     mode: "onChange",
     defaultValues: initialFormData
   });
+
+  const selectedService = useWatch({ control, name: "service" });
 
   const onSubmit: SubmitHandler<SubscriptionFormSchema> = (formData: SubscriptionFormSchema) => {
     const validationResult = subscriptionFormSchema.safeParse(formData);
@@ -154,7 +140,7 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="">Select a Service</SelectItem>
-                        {serviceOptions.map((service: string) => 
+                        {Array.from(serviceProps.keys()).map((service: string) => 
                           <SelectItem key={"service_option_" + service} value={service}>
                             {service}
                           </SelectItem>
@@ -174,6 +160,24 @@ function SubscriptionModal({ isAdd, initSubscription, serviceOptions, closeModal
                     <Input type="text" id="service_plan_name" 
                       {...field} placeholder={isAdd ? "Premium" : ""} aria-invalid={fieldState.invalid} />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {selectedService && (serviceProps.get(selectedService)?.planNames?.size ?? 0) > 0 &&
+                      <Accordion>
+                        <AccordionItem>
+                          <AccordionTrigger>
+                            <p>Choose from recent plans?</p>
+                          </AccordionTrigger>
+                          <AccordionContent>
+                            <div id="service_plan_suggestions" className="flex flex-cols-3 flex-wrap gap-1">
+                              {Array.from(serviceProps.get(selectedService)?.planNames ?? new Set<string>()).map((planName: string) => 
+                                <Button variant="outline" className="flex-1 min-w-0" onClick={() => field.onChange(planName)} title={planName}>
+                                  <span className="truncate">{planName}</span>
+                                </Button>
+                              )}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                      </Accordion>
+                    }
                   </Field>
                 )}
               />
