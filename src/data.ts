@@ -281,9 +281,10 @@ export function getService(id: number): Service | undefined {
   return getServices().find((service) => service.id === id);
 }
 
-export function addService(service: Service): void {
+export function addService(service: Service): Service {
   service.id = generateId();
   localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify([...getServices(), service]));
+  return service;
 }
 
 export function updateService(id: number, service: Service): void {

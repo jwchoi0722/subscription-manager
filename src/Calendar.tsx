@@ -12,7 +12,7 @@ import CalendarDateDetails from './CalendarDateDetails';
 
 import './Calendar.css'
 
-import { addSubscription, updateSubscription, deleteSubscription, SubscriptionStatus } from "./data";
+import { addSubscription, updateSubscription, deleteSubscription, SubscriptionStatus, addService } from "./data";
 import { getSubscriptions, getServices, TimeUnit } from "./data";
 import type { Subscription, Service } from "./data";
 
@@ -27,6 +27,7 @@ interface SubscriptionsState {
   add: (subscription: Subscription) => void
   edit: (id: number, subscription: Subscription) => void
   delete: (id: number) => void
+  addService: (service: Service) => void
 }
 
 const useSubscriptionStore = create<SubscriptionsState>()((set) => ({
@@ -34,7 +35,8 @@ const useSubscriptionStore = create<SubscriptionsState>()((set) => ({
   services: getServices(),
   add: (subscription: Subscription) => set((state: SubscriptionsState) => ({ subscriptions: [...state.subscriptions, subscription] })),
   edit: (id: number, subscription: Subscription) => set((state: SubscriptionsState) => ({ subscriptions: [...state.subscriptions.map((entry) => entry.id === id ? subscription : entry)] })),
-  delete: (id: number) => set((state: SubscriptionsState) => ({ subscriptions: [...state.subscriptions.filter((entry) => entry.id !== id )] }))
+  delete: (id: number) => set((state: SubscriptionsState) => ({ subscriptions: [...state.subscriptions.filter((entry) => entry.id !== id )] })),
+  addService: (service: Service) => set((state: SubscriptionsState) => ({ services: [...state.services, service] }))
 }));
 
 function Calendar() {
@@ -46,6 +48,7 @@ function Calendar() {
   const addFunc = useSubscriptionStore((state) => state.add);
   const editFunc = useSubscriptionStore((state) => state.edit);
   const deleteFunc = useSubscriptionStore((state) => state.delete);
+  const addServiceFunc = useSubscriptionStore((state) => state.addService);
 
   const [selectedSub, setSelectedSub] = useState<Subscription | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -82,6 +85,9 @@ function Calendar() {
   }
 
   const onAdd = (subscription: Subscription) => {
+    if (!serviceProps.has(subscription.service)) {
+      onAddService(subscription.service);
+    }
     addFunc(subscription);
     addSubscription(subscription);
     toast.add({
@@ -90,6 +96,9 @@ function Calendar() {
     });
   };
   const onEdit = (subscription: Subscription) => {
+    if (!serviceProps.has(subscription.service)) {
+      onAddService(subscription.service);
+    }
     editFunc(subscription.id, subscription);
     updateSubscription(subscription.id, subscription); // TODO func signature
     toast.add({
@@ -104,7 +113,19 @@ function Calendar() {
       type: "success",
       description: `"${!subscription.name ? subscription.service : subscription.name}" subscription has been deleted.` 
     });
-  }
+  };
+
+  const onAddService = (name: string) => {
+    const newService: Service = addService({
+      id: -1,
+      name: name
+    });
+    addServiceFunc(newService);
+    toast.add({
+      type: "success",
+      description: `"${newService.name}" service has been created.`
+    });
+  };
 
   const onEventClick = (info: { event: { id: string, title: string }, jsEvent: { clientX: number, clientY: number } }) => {
     const sub: Subscription | undefined = currSubs.find((sub) => sub.id === Number(info.event.id)); // TODO filter out upcoming subs properly instead of id match
@@ -274,7 +295,8 @@ function Calendar() {
         <SubscriptionModal initSubscription={detailsModalValues ?? generateInitSubscription(today)} 
           serviceProps={serviceProps}
           isAdd={false}
-          onSave={onEdit} closeModal={() => setIsEditModalOpen(false)}
+          onSave={onEdit} 
+          closeModal={() => setIsEditModalOpen(false)}
         />
       }
       {

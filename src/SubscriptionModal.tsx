@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useForm, useWatch, Controller, type SubmitHandler } from 'react-hook-form'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from 'zod'
@@ -20,7 +21,7 @@ const dateFormat = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2
 
 const subscriptionFormSchema = z.object({
   service: z.string()
-    .min(1, "Must select a Service."),
+    .min(1, "Must have a Service."),
   servicePlan: z.string()
     .max(100, "Service Plan cannot be longer than 100 characters."),
   name: z.string()
@@ -78,10 +79,11 @@ function SubscriptionModal({ isAdd, initSubscription, serviceProps, closeModal, 
 
   const selectedService = useWatch({ control, name: "service" });
 
+  const [isNewService, setIsNewService] = useState(false);
+
   const onSubmit: SubmitHandler<SubscriptionFormSchema> = (formData: SubscriptionFormSchema) => {
     const validationResult = subscriptionFormSchema.safeParse(formData);
     if (!validationResult.success) {
-      console.log("validation error: " + validationResult.error);
       return;
     }
 
@@ -131,22 +133,36 @@ function SubscriptionModal({ isAdd, initSubscription, serviceProps, closeModal, 
                 render={({ field, fieldState }) => (
                   <Field>
                     <FieldLabel htmlFor="service_name">Service:</FieldLabel>
-                    <Select name={field.name} id="service_name"
-                      value={field.value}
-                      onValueChange={field.onChange}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="">Select a Service</SelectItem>
-                        {Array.from(serviceProps.keys()).map((service: string) => 
-                          <SelectItem key={"service_option_" + service} value={service}>
-                            {service}
-                          </SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
+                    <div className="flex flex-row">
+                      {!isNewService && <Select name={field.name} id="service_name"
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger className="grow">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="">Select a Service</SelectItem>
+                          {Array.from(serviceProps.keys()).map((service: string) => 
+                            <SelectItem key={"service_option_" + service} value={service}>
+                              {service}
+                            </SelectItem>
+                          )}
+                        </SelectContent>
+                      </Select>}
+                      {isNewService && 
+                        <Input type="text" placeholder="Enter a new Service"
+                          value={field.value}
+                          onChange={(e) => field.onChange(e.target.value)}
+                        />
+                      }
+                      <Button onClick={() => {
+                        field.onChange("");
+                        setIsNewService(!isNewService);
+                      }}>
+                        {isNewService ? "Select" : "+ New"}
+                      </Button>
+                    </div>
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )} 
