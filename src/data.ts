@@ -291,6 +291,20 @@ export function updateService(id: number, service: Service): void {
   localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify(getServices().map((entry) => entry.id === id ? service : entry)));
 }
 
+export function deleteService(id: number): void {
+  const service = getService(id);
+  if (service === undefined) {
+    console.error(`Service ${id} cannot be deleted.`);
+    return;
+  }
+
+  const name: string = service.name;
+  const subscriptions: number[] = getSubscriptionsByService(name).map(sub => sub.id);
+  localStorage.setItem(SUBSCRIPTIONS_STORAGE_KEY, JSON.stringify(getSubscriptions().filter((entry) => subscriptions.includes(entry.id))));
+
+  localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify(getServices().filter((entry) => entry.id !== id)));
+}
+
 export function deleteAllSubscriptions(): void {
   localStorage.removeItem(SUBSCRIPTIONS_STORAGE_KEY);
 }

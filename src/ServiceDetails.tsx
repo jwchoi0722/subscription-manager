@@ -1,15 +1,16 @@
 import { useState } from 'react';
 
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useNavigate } from 'react-router';
 import { Button } from "@/components/ui/button"
 import { Table, TableHeader, TableHead, TableRow, TableBody, TableCell } from "@/components/ui/table"
 import { toast } from "@/components/ui/toast"
 import { ArrowLeft } from 'lucide-react';
 
-import { getService, getSubscriptionsByService, updateService, SubscriptionStatus } from './data.ts'
-import type { Service, Subscription } from './data.ts'
+import { getService, getSubscriptionsByService, updateService, deleteService, SubscriptionStatus } from './data'
+import type { Service, Subscription } from './data'
 
-import ServiceModal from './ServiceModal.tsx'
+import ServiceModal from './ServiceModal'
+import ServiceDialog from './ServiceDialog'
 
 import { cn } from "@/lib/utils"
 
@@ -17,8 +18,10 @@ const listDateTimeFormat = new Intl.DateTimeFormat("en-US", { month: "short", da
 
 function ServiceDetails() {
   const { id } = useParams();
+  const navigator = useNavigate();
 
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
 
   const serviceResult: Service | undefined = getService(Number(id));
   if (serviceResult === undefined) {
@@ -29,18 +32,25 @@ function ServiceDetails() {
   let subscriptions: Subscription[] = getSubscriptionsByService(service.name);
   subscriptions.sort((a, b) => b.start.getTime() - a.start.getTime());
 
-  function closeModal(): void {
-    setIsEditMode(false);
-  }
-
-  function onSubmit(updatedService: Service): void {
+  function onEditSubmit(updatedService: Service): void {
     updateService(service.id, updatedService);
     toast.add({
       type: "success",
       description: `"${updatedService.name}" service has been updated.` 
     });
 
-    closeModal();
+    setIsEditMode(false);
+  }
+
+  function onDeleteSubmit(service: Service): void {
+    deleteService(service.id);
+    toast.add({
+      type: "success",
+      description: `"${service.name}" service has been deleted.` 
+    });
+
+    setIsDeleteDialogOpen(false);
+    navigator("/services");
   }
 
   return (
@@ -56,9 +66,21 @@ function ServiceDetails() {
       <Button onClick={() => setIsEditMode(true)}>
         EDIT
       </Button>
+      <Button variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
+        DELETE
+      </Button>
+      {
+        isDeleteDialogOpen &&
+        <ServiceDialog
+          service={service}
+          subscriptionCount={subscriptions.length}
+          onSubmit={onDeleteSubmit} 
+          close={() => setIsDeleteDialogOpen(false)} 
+        />
+      }
       {
         isEditMode &&
-        <ServiceModal isEdit={true} initService={service} closeModal={closeModal} onSave={onSubmit} />
+        <ServiceModal isEdit={true} initService={service} closeModal={() => setIsEditMode(false)} onSave={onEditSubmit} />
       }
       <div className="py-4">
         <h2>Info</h2>
