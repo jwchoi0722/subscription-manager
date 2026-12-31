@@ -6,6 +6,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 import { toast } from "@/components/ui/toast"
 
 import { useAppStore } from "./store"
+import { deleteAllSubscriptions, deleteAllServices } from "./data"
 import { getTestModeDate } from "./dateTimeService"
 import { resetTestData } from "./testModeService"
 
@@ -14,6 +15,7 @@ function Footer() {
   const setTestMode: (isTestMode: boolean) => void = useAppStore((state) => state.setTestMode);
 
   const [isResetDialogOpen, setIsResetDialogOpen] = useState<boolean>(false);
+  const [isDeleteAllDialogOpen, setIsDeleteAllDialogOpen] = useState<boolean>(false);
 
   function onTestModeClick(): void {
     setTestMode(!isTestMode);
@@ -32,11 +34,47 @@ function Footer() {
     });
   }
 
+  function onDeleteAllSubmit(): void {
+    deleteAllSubscriptions();
+    deleteAllServices();
+    setIsDeleteAllDialogOpen(false);
+    toast.add({
+      type: "success",
+      description: "All data has been deleted."
+    });
+  }
+
   return (
     <div id="footer" className="mt-8 py-2 border-t flex w-full gap-2">
-      <Toggle key="toggle_test_date" variant="outline" title={getTestModeDate().toDateString()} pressed={isTestMode} onClick={onTestModeClick}>
-        Use Test Mode
-      </Toggle>
+      <Dialog open={isDeleteAllDialogOpen} onOpenChange={(isOpen) => setIsDeleteAllDialogOpen(isOpen)}>
+        <DialogTrigger render={
+          <Button key="delete_all">
+            Delete All Data
+          </Button>
+        } />
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Delete All Data
+            </DialogTitle>
+            <DialogDescription>
+              Delete all subscriptions and services? This cannot be reversed!
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <DialogClose render={
+              <Button variant="outline">
+                Cancel
+              </Button>
+            } />
+            <Button onClick={onDeleteAllSubmit}>
+              Continue
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {isTestMode && (
         <Dialog open={isResetDialogOpen} onOpenChange={(isOpen) => setIsResetDialogOpen(isOpen)}>
           <DialogTrigger render={
@@ -67,6 +105,9 @@ function Footer() {
           </DialogContent>
         </Dialog>
       )}
+      <Toggle key="toggle_test_date" variant="outline" title={getTestModeDate().toDateString()} pressed={isTestMode} onClick={onTestModeClick}>
+        Use Test Mode
+      </Toggle>
     </div>
   );
 }

@@ -306,9 +306,14 @@ export function deleteService(id: number): void {
 }
 
 export function deleteAllSubscriptions(): void {
-  localStorage.removeItem(SUBSCRIPTIONS_STORAGE_KEY);
+  localStorage.setItem(SUBSCRIPTIONS_STORAGE_KEY, JSON.stringify([]));
 }
 
 export function deleteAllServices(): void {
-  localStorage.removeItem(SERVICES_STORAGE_KEY);
+  localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify([]));
+}
+
+export function populateTestData(): void {
+  localStorage.setItem(SUBSCRIPTIONS_STORAGE_KEY, JSON.stringify(testSubscriptions));
+  localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify(testServices));
 }
