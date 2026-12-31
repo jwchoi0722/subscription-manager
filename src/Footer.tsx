@@ -2,6 +2,7 @@ import { useState } from "react"
 
 import { Toggle } from "@/components/ui/toggle"
 import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog"
 import { toast } from "@/components/ui/toast"
 
@@ -45,7 +46,7 @@ function Footer() {
   }
 
   return (
-    <div id="footer" className="mt-8 py-2 border-t flex w-full gap-2">
+    <div id="footer" className="mt-8 py-2 border-t w-full flex justify-between gap-2">
       <Dialog open={isDeleteAllDialogOpen} onOpenChange={(isOpen) => setIsDeleteAllDialogOpen(isOpen)}>
         <DialogTrigger render={
           <Button key="delete_all">
@@ -75,39 +76,47 @@ function Footer() {
         </DialogContent>
       </Dialog>
 
-      {isTestMode && (
-        <Dialog open={isResetDialogOpen} onOpenChange={(isOpen) => setIsResetDialogOpen(isOpen)}>
-          <DialogTrigger render={
-            <Button key="reset">
-              Reset Test Data
-            </Button>
-          } />
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>
-                Reset Test Data
-              </DialogTitle>
-              <DialogDescription>
-                Delete all subscriptions and services and replace them with initial test data?
-              </DialogDescription>
-            </DialogHeader>
-
-            <DialogFooter>
-              <DialogClose render={
-                <Button variant="outline">
-                  Cancel
+      <div id="footer_testmode" className="flex gap-2">
+        {isTestMode && (
+          <>
+            <Label>
+              Test Mode
+            </Label>
+            <Dialog open={isResetDialogOpen} onOpenChange={(isOpen) => setIsResetDialogOpen(isOpen)}>
+              <DialogTrigger render={
+                <Button key="reset">
+                  Reset Test Data
                 </Button>
               } />
-              <Button onClick={onResetSubmit}>
-                Continue
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
-      <Toggle key="toggle_test_date" variant="outline" title={getTestModeDate().toDateString()} pressed={isTestMode} onClick={onTestModeClick}>
-        Use Test Mode
-      </Toggle>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>
+                    Reset Test Data
+                  </DialogTitle>
+                  <DialogDescription>
+                    Delete all subscriptions and services and replace them with initial test data?
+                  </DialogDescription>
+                </DialogHeader>
+
+                <DialogFooter>
+                  <DialogClose render={
+                    <Button variant="outline">
+                      Cancel
+                    </Button>
+                  } />
+                  <Button onClick={onResetSubmit}>
+                    Continue
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </>
+        )}
+        <Toggle key="toggle_test_date" variant="outline" title={getTestModeDate().toDateString()} pressed={isTestMode} onClick={onTestModeClick}>
+          Use Test Mode
+        </Toggle>
+      </div>
+      
     </div>
   );
 }
