@@ -26,12 +26,12 @@ function Footer() {
     });
   }
 
-  function onResetSubmit(): void {
+  function onResetTestDataSubmit(): void {
     resetTestData();
     setIsResetDialogOpen(false);
     toast.add({
       type: "success",
-      description: "Test data has been reset."
+      description: "All data has been reset to test data."
     });
   }
 
@@ -78,20 +78,20 @@ function Footer() {
 
       <div id="footer_testmode" className="flex gap-2">
         {isTestMode && (
-          <>
+          <div>
             <Label>
               Test Mode
             </Label>
             <Dialog open={isResetDialogOpen} onOpenChange={(isOpen) => setIsResetDialogOpen(isOpen)}>
               <DialogTrigger render={
                 <Button key="reset">
-                  Reset Test Data
+                  Reset with Test Data
                 </Button>
               } />
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>
-                    Reset Test Data
+                    Reset with Test Data
                   </DialogTitle>
                   <DialogDescription>
                     Delete all subscriptions and services and replace them with initial test data?
@@ -104,15 +104,15 @@ function Footer() {
                       Cancel
                     </Button>
                   } />
-                  <Button onClick={onResetSubmit}>
+                  <Button onClick={onResetTestDataSubmit}>
                     Continue
                   </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-          </>
+          </div>
         )}
-        <Toggle key="toggle_test_date" variant="outline" title={getTestModeDate().toDateString()} pressed={isTestMode} onClick={onTestModeClick}>
+        <Toggle key="toggle_test_date" variant="outline" title={"Switch date to: " + getTestModeDate().toDateString()} pressed={isTestMode} onClick={onTestModeClick}>
           Use Test Mode
         </Toggle>
       </div>

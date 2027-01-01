@@ -42,184 +42,39 @@ export const SubscriptionStatus = {
 } as const;
 export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus];
 
-const testSubscriptions: Subscription[] = [
-  {
-    id: 1004,
-    service: "Netflix",
+function generatePlaceholderSubscription(): Subscription {
+  const start: Date = new Date();
+  start.setDate(start.getDate() - 5);
+  const end: Date = new Date(start.getFullYear(), start.getMonth() + 1, start.getDate() - 1);
+  return {
+    id: 1000,
+    service: "Placeholder Service",
     servicePlan: "Standard",
-    name: "Netflix (Standard)",
-    status: SubscriptionStatus.Upcoming,
-    start: new Date(2026, 0, 4),
-    end: new Date(2026, 1, 3),
+    name: "Placeholder Service (Standard)",
+    status: SubscriptionStatus.Subscribed,
+    start: start,
+    end: end,
     durationLength: 1,
     durationUnit: TimeUnit.Month,
-    priceAmount: 14.93,
+    priceAmount: 9.99,
     priceCurrency: "CAD",
-    totalAmount: 16.72,
+    totalAmount: 10.49,
     isAutoRenew: true,
     isChanged: false,
     category: "Movies/TV",
-  },
-  {
-    id: 1003,
-    service: "Netflix",
-    servicePlan: "Standard",
-    name: "Netflix (Standard)",
-    status: SubscriptionStatus.Subscribed,
-    start: new Date(2025, 11, 4),
-    end: new Date(2026, 0, 3),
-    durationLength: 1,
-    durationUnit: TimeUnit.Month,
-    priceAmount: 14.93,
-    priceCurrency: "CAD",
-    totalAmount: 16.72,
-    isAutoRenew: true,
-    isChanged: false,
-    category: "Movies/TV",
-  },
-  {
-    id: 1002,
-    service: "Netflix",
-    servicePlan: "Standard with ads",
-    name: "Netflix (Standard with ads)",
-    status: SubscriptionStatus.Expired,
-    start: new Date(2025, 10, 23),
-    end: new Date(2025, 11, 3),
-    durationLength: 2,
-    durationUnit: TimeUnit.Month,
-    priceAmount: 7.99,
-    priceCurrency: "CAD",
-    totalAmount: 8.95,
-    isAutoRenew: true,
-    isChanged: true,
-    category: "Movies/TV",
-  },
-  {
-    id: 1001,
-    service: "Netflix",
-    servicePlan: "Standard with ads",
-    name: "Netflix (Standard with ads)",
-    status: SubscriptionStatus.Expired,
-    start: new Date(2025, 9, 23),
-    end: new Date(2025, 10, 22),
-    durationLength: 1,
-    durationUnit: TimeUnit.Month,
-    priceAmount: 7.99,
-    priceCurrency: "CAD",
-    totalAmount: 8.95,
-    isAutoRenew: true,
-    isChanged: false,
-    category: "Movies/TV",
-  },
-  {
-    id: 2001,
-    service: "Disney Plus",
-    servicePlan: "Premium",
-    name: "Disney+ (Premium)",
-    status: SubscriptionStatus.Subscribed,
-    start: new Date(2025, 11, 2),
-    end: new Date(2026, 0, 1),
-    durationLength: 1,
-    durationUnit: TimeUnit.Month,
-    priceAmount: 16.99,
-    priceCurrency: "CAD",
-    totalAmount: 18.98,
-    isAutoRenew: false,
-    isChanged: false,
-  },
-  {
-    id: 3001,
-    service: "Crunchyroll",
-    servicePlan: "Fan",
-    name: "Crunchyroll (Fan)",
-    status: SubscriptionStatus.Subscribed,
-    start: new Date(2025, 10, 2),
-    end: new Date(2026, 10, 1),
-    durationLength: 1,
-    durationUnit: TimeUnit.Year,
-    priceAmount: 82.99,
-    priceCurrency: "CAD",
-    totalAmount: 93.74,
-    isAutoRenew: false,
-    isChanged: false,
-  },
-  {
-    id: 4001,
-    service: "HIDIVE",
-    servicePlan: "Free Trial",
-    name: "HIDIVE (Free Trial)",
-    status: SubscriptionStatus.Subscribed,
-    start: new Date(2026, 0, 2),
-    end: new Date(2026, 0, 8),
-    durationLength: 1,
-    durationUnit: TimeUnit.Week,
-    priceAmount: 0.00,
-    priceCurrency: "CAD",
-    totalAmount: 0.00,
-    isAutoRenew: true,
-    isChanged: false,
-    category: "Anime",
-  },
-  {
-    id: 5001,
-    service: "Spotify",
-    servicePlan: "Duo",
-    name: "Spotify (Duo)",
-    status: SubscriptionStatus.Subscribed,
-    start: new Date(2025, 11, 31),
-    end: new Date(2026, 0, 30),
-    durationLength: 1,
-    durationUnit: TimeUnit.Month,
-    priceAmount: 15.89,
-    priceCurrency: "CAD",
-    totalAmount: 17.89,
-    isAutoRenew: true,
-    isChanged: false,
-    category: "Music",
-  },
-];
+  };
+}
 
-const testServices: Service[] = [
-  {
-    id: 1,
-    name: "Netflix",
-    homeUrl: "https://www.netflix.com",
+function generatePlaceholderService(): Service {
+  return {
+    id: 1000,
+    name: "Placeholder Service",
+    homeUrl: "https://www.placeholder.service",
     logoUrl: "",
-    accountUrl: "https://www.netflix.com/account",
-    color: "#d80005"
-  },
-  {
-    id: 2,
-    name: "Disney Plus",
-    homeUrl: "https://www.disneyplus.com",
-    logoUrl: "",
-    accountUrl: "https://www.disneyplus.com/commerce/account",
-    color: "#005567"
-  },
-  {
-    id: 3,
-    name: "Crunchyroll",
-    homeUrl: "https://www.crunchyroll.com",
-    logoUrl: "",
-    accountUrl: "https://www.crunchyroll.com/account/membership",
-    color: "#f65a05"
-  },
-  {
-    id: 4,
-    name: "HIDIVE",
-    homeUrl: "https://www.hidive.com",
-    logoUrl: "",
-    accountUrl: "https://www.hidive.com/account?section=subscriptions"
-  },
-  {
-    id: 5,
-    name: "Spotify",
-    homeUrl: "https://open.spotify.com",
-    logoUrl: "",
-    accountUrl: "https://accounts.spotify.com",
-    color: "#20d05d"
-  }
-];
+    accountUrl: "https://www.placeholder.service/account",
+    color: "#2244ee"
+  };
+}
 
 /*
   TODO: placeholder
@@ -233,7 +88,10 @@ const SERVICES_STORAGE_KEY = "services";
 
 export function getSubscriptions(): Subscription[] {
   if (localStorage.getItem(SUBSCRIPTIONS_STORAGE_KEY) === null) {
-    localStorage.setItem(SUBSCRIPTIONS_STORAGE_KEY, JSON.stringify(testSubscriptions));
+    if (localStorage.getItem(SERVICES_STORAGE_KEY) === null) {
+      localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify([ generatePlaceholderService() ]));
+    }
+    localStorage.setItem(SUBSCRIPTIONS_STORAGE_KEY, JSON.stringify([ generatePlaceholderSubscription() ]));
   }
 
   const subscriptionObjs: any[] = JSON.parse(localStorage.getItem(SUBSCRIPTIONS_STORAGE_KEY) as string);
@@ -266,7 +124,7 @@ export function deleteSubscription(id: number): void {
 
 export function getServices(): Service[] {
   if (localStorage.getItem(SERVICES_STORAGE_KEY) === null) {
-    localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify(testServices));
+    localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify([ generatePlaceholderService() ]));
   }
 
   const serviceObjs: any[] = JSON.parse(localStorage.getItem(SERVICES_STORAGE_KEY) as string);
@@ -313,7 +171,7 @@ export function deleteAllServices(): void {
   localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify([]));
 }
 
-export function populateTestData(): void {
-  localStorage.setItem(SUBSCRIPTIONS_STORAGE_KEY, JSON.stringify(testSubscriptions));
-  localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify(testServices));
+export function populateTestData(subscriptions: Subscription[], services: Service[]): void {
+  localStorage.setItem(SUBSCRIPTIONS_STORAGE_KEY, JSON.stringify(subscriptions));
+  localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify(services));
 }
